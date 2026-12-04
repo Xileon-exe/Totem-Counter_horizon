@@ -1,0 +1,19 @@
+id = "totemcounter"
+name = "TotemCounter"
+version = "1.0.0"
+description = "Shows how many totems each player has popped above their nametag, and how many totems you carry. A port of uku's TotemCounter for Horizon clients."
+authors = ["Xileon-exe"]
+license = "MIT"
+license_url = "https://github.com/Xileon-exe/TotemCounter_horizon/blob/main/LICENSE"
+credits = "Port of TotemCounter by uku (uku3lig): https://github.com/uku3lig/totemcounter"
+homepage = "https://github.com/Xileon-exe/TotemCounter_horizon"
+issues = "https://github.com/Xileon-exe/TotemCounter_horizon/issues"
+api = "0.2"
+side = "client"
+# Declared as the wasm template does: a mod with no [wasm] table yet is validated as a content
+# mod, which requires this capability. The port adds no registries.
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "cd1f2e2e1273e6b3f4d2246196b360509ab709f1781c87cb10263f142a577e7b113e9c29700ecc368ea7cbe6de957587b76c412c347abdec0e9c317f4292b620"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
