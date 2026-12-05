@@ -47,7 +47,7 @@ Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCoun
 |---|---|---|---|
 | 19 | `showPopsInText`: append `" "`, then gray `"| "` when `separator`, then `-N` coloured when `counterColors` | ported | Built as children of a copy of the display name, so the name's style is inherited exactly as `text.copy().append(...)` does. |
 | 20 | `MixinPlayer#getDisplayName`: the counter on a player's display name (name tag, chat, death message, advancement) | ported | `player_name_format`. It is asked without a host, so the port reads the plain characters of `event.username` (the profile name the game formatted) and looks that name up in its own counters: neither the tab list nor a custom or team-decorated tab display name can keep the suffix off. A server whose nametags are not vanilla name tags is #22. In the original the append is unconditional. The suffix is pushed onto the component the game hands over, as its own children, so the name itself is never rebuilt: `text.copy().append(...)` keeps everything else intact, and so does this. |
-| 21 | `showInTab`: the counter in the tab list (`MixinPlayerTabOverlay#getNameForDisplay`) | blocked | The setting is registered but has no effect: Horizon's tab list is drawn from `client_tab_list`, whose entries cannot be replaced, and `gui_layer_post` on `minecraft:tab_list` would need the row geometry no read exposes. |
+| 21 | `showInTab`: the counter in the tab list (`MixinPlayerTabOverlay#getNameForDisplay`) | not reproduced | The setting was removed in 1.1.0: no Horizon API changes the name the tab overlay draws. `client_tab_list` exposes the entries read-only, `player_tab_list_name_format` is a server hook (it never sees this client's counts and never runs on a remote server), and `gui_layer_post` on `minecraft:tab_list` exposes no row geometry, so drawing the suffix over the list would be a guess at vanilla's layout. |
 | 22 | `MixinTextDisplayRenderer`: the counter appended to a text display entity riding a player | blocked | No client hook can change a text display's render state or text: every `displays` read and write is server-side, and `register_entity_renderers` says displays are not among the families drawn through registered renderers yet (the SDK's note: "Boats, displays and the other projectiles come in follow-ups of #860"). On a server whose nametags are text displays riding the players, the counter therefore shows on no player's name there. |
 
 ## Commands and keys
@@ -65,7 +65,7 @@ Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCoun
 
 | # | Behaviour | Status | Notes |
 |---|---|---|---|
-| 29 | The 12 `TotemCounterConfig` fields with their defaults in the original's order | ported | All 12 registered as settings in `Hooks::register`, defaults identical (`display_enabled` true, `x`/`y` -1, `use_default_totem` false, `display_colors` true, `colored_xp_bar` false, `always_show_bar` false, `show_pop_counter` false, `counter_enabled` true, `separator` true, `counter_colors` true, `show_in_tab` false). A thirteenth, port-only `outline_thickness` (whole pixels, 0–3, default 1), is the digit outline of #11. |
+| 29 | The 12 `TotemCounterConfig` fields with their defaults in the original's order | ported, 11 of 12 | The eleven that have a meaning here are registered in `Hooks::register`, defaults identical (`display_enabled` true, `x`/`y` -1, `use_default_totem` false, `display_colors` true, `colored_xp_bar` false, `always_show_bar` false, `show_pop_counter` false, `counter_enabled` true, `separator` true, `counter_colors` true); `show_in_tab` is #21 and was removed rather than left as a setting with no effect. A port-only `outline_thickness` (whole pixels, 0–3, default 1) is the digit outline of #11. |
 | 30 | The ukulib config screen (two tabs: Pop Counter, Totem Display) with a position-select screen | out of scope | Horizon draws settings on the mod's page in Options > Mods; the two tabs and the drag-a-position screen have no counterpart. `x`/`y` are ranges. |
 | 31 | `MixinGameRenderer` | out of scope | Not in the 1.13.0 source tree (the jar lists it; the class is empty of behaviour carried over). |
 
@@ -75,7 +75,7 @@ Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCoun
 |---|---|---|---|
 | 32 | `gui/totem.png` (16x16), `gui/bar.png` (182x5) | ported | Shipped in `assets/totemcounter/gui/`, embedded with `include_bytes!` and registered through `register_runtime_sprites` (a texture inside the `.hmod` is not picked up by the GUI atlas otherwise). |
 | 33 | `icon.png` | ported | Shipped at the package root. |
-| 34 | `en_us`, `fr_fr`, `de_de` | ported | All original keys kept; the `§b` colour codes are applied as styles instead, and the port's own setting labels (the twelve, plus `outlineThickness`) were added to the three files. |
+| 34 | `en_us`, `fr_fr`, `de_de` | ported | All original keys kept except `totemcounter.config.tab` (#21, removed with its setting); the `§b` colour codes are applied as styles instead, and the port's own setting labels (the eleven, plus `outlineThickness`) were added to the three files. |
 | 35 | `fabric.mod.json` entrypoints, `totemcounter*.mixins.json` | out of scope | Loader metadata; `horizon-mod.toml` is the only manifest here. |
 | 36 | ukulib (`UkulibHook`), ModMenu / Cloth Config integrations | out of scope | Java-only library and screen APIs. |
 | 37 | `totemcounter.experimental` (the mcpvp.club note, de_de only) | ported | Kept in `de_de.json`; Horizon has no update/warning screen to show it on. |
@@ -87,7 +87,7 @@ Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCoun
 
 `port-work/jar/` — the unpacked original `.jar` (1.13.0), read-only reference for mixins, assets and config.
 `port-work/src-repo/` — the original source repository, read-only: `common/TotemCounter.java`, `config/TotemCounterConfig.java`, the mixins, the fabric tree, and ukulib's `Ukutils.getTextCoords`.
-`port-work/totemcounter/` — the Horizon port (this mod): Rust source in `src/`, manifest `horizon-mod.toml`, shipped assets in `assets/`, the built `mod.wasm`, and the package `TotemCounter-1.0.0.hmod` copied to the workspace root.
+`port-work/totemcounter/` — the Horizon port (this mod): Rust source in `src/`, manifest `horizon-mod.toml`, shipped assets in `assets/`, the built `mod.wasm`, and the package `TotemCounter-1.1.0.hmod` copied to the workspace root.
 `port-work/symbol-tables/*.rs` — generated SDK `host_import!` tables for the builds this package is proved against.
 `port-work/*.py` — import extraction and set-vs-set comparison for the proof above.
 
@@ -100,9 +100,11 @@ Package versions: `0.1.0` was the first build; `0.2.0` added the digit outline o
 reset of #18, and the per-world counters of #39; `1.0.0` is the first release, adding the manifest's
 `license = "MIT"`, `license_url`, `credits` (the original's author and the port), `homepage` and
 `issues` links. No behaviour changed since `0.2.0`, and nothing in the host surface changed since
-`0.1.0`, so the import proof below covers all three.
+`0.1.0`, so the import proof below covers all three. `1.1.0` removes the dead `show_in_tab`
+setting (#21): no API could implement it, so the option is gone rather than left without effect;
+nothing else changed.
 
-The port is all in one file, `src/lib.rs` (1151 lines): the 12 settings, the HUD draw, the coloured XP bar, the pop-counting path, the four commands, the F10 key, the textures and languages, the `player_name_format` hook, the per-world counter maps and the two death signals.
+The port is all in one file, `src/lib.rs` (1147 lines): the 11 settings, the HUD draw, the coloured XP bar, the pop-counting path, the four commands, the F10 key, the textures and languages, the `player_name_format` hook, the per-world counter maps and the two death signals.
 
 The wasm boundary imports a whole host area once a mod reaches it through `Host`, not only the
 methods the mod calls, so one method a newer build added to an area makes the package

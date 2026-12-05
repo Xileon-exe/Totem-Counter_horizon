@@ -10,7 +10,7 @@
 //!   `always_show_bar`, only for 1..=10 totems unless `always_show_bar`);
 //! - the per-player pop counter, incremented on each `minecraft:item.totem.use` the client
 //!   hears and appended to the player's name as ` -N`, with the original's separator and
-//!   colour options (`counter_enabled`, `separator`, `counter_colors`, `show_in_tab`);
+//!   colour options (`counter_enabled`, `separator`, `counter_colors`);
 //! - the pop counter cleared when a player dies, and when a round-end line shows in chat, and
 //!   kept per world: the original kept one map for the whole client session, so a count followed
 //!   the player from one world or server to the next;
@@ -99,7 +99,6 @@ struct Config {
     counter_enabled: bool,
     separator: bool,
     counter_colors: bool,
-    show_in_tab: bool,
 }
 
 impl Config {
@@ -116,7 +115,6 @@ impl Config {
         counter_enabled: true,
         separator: true,
         counter_colors: true,
-        show_in_tab: false,
     };
 }
 
@@ -842,7 +840,6 @@ fn read_config(host: &dyn ClientHost) -> Config {
         counter_enabled: host.setting_bool("counter_enabled").unwrap_or(true),
         separator: host.setting_bool("separator").unwrap_or(true),
         counter_colors: host.setting_bool("counter_colors").unwrap_or(true),
-        show_in_tab: host.setting_bool("show_in_tab").unwrap_or(false),
     }
 }
 
@@ -996,7 +993,6 @@ impl Hooks for Mod {
             ),
             SettingSpec::toggle("separator", "totemcounter.config.pop.separator", true),
             SettingSpec::toggle("counter_colors", "totemcounter.config.pop.colors", true),
-            SettingSpec::toggle("show_in_tab", "totemcounter.config.tab", false),
         ];
         for setting in settings {
             let _ = registrar.register_setting(setting);

@@ -4,7 +4,6 @@
   "totemcounter.config.display": "Affichage des totems",
   "totemcounter.config.enabled": "Activé",
   "totemcounter.config.colors": "Couleurs",
-  "totemcounter.config.tab": "Afficher dans la liste des joueurs",
   "totemcounter.config.pop.separator": "Séparateur",
   "totemcounter.config.display.position": "Position",
   "totemcounter.config.display.defaultTotem": "Icône de totem par défaut",
