@@ -1,3 +1,5 @@
+**English** | [Français](README.fr.md)
+
 # TotemCounter for Horizon
 
 A port of [uku's TotemCounter](https://github.com/uku3lig/totemcounter) to **Horizon**, as a
@@ -23,10 +25,11 @@ source this port is built from.
 
 ## Installation
 
-1. Put `TotemCounter-1.1.0.hmod` into Horizon's mods folder. On Windows that is
-   `%APPDATA%\horizon\horizon-mods\`.
-2. Start Horizon and enable **TotemCounter** in **Options → Mods**.
-3. Join a world or a server. Nothing needs to be installed on the server.
+1. Download [`TotemCounter-1.1.0.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/1.1.0/TotemCounter-1.1.0.hmod)
+   from the [1.1.0 release](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/1.1.0).
+2. Put it into Horizon's mods folder. On Windows that is `%APPDATA%\horizon\horizon-mods\`.
+3. Start Horizon and enable **TotemCounter** in **Options → Mods**.
+4. Join a world or a server. Nothing needs to be installed on the server.
 
 The mod is client-side only (`side = "client"`). Its settings appear on its page in
 **Options → Mods**.

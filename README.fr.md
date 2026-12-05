@@ -1,0 +1,77 @@
+[English](README.md) | **Français**
+
+# TotemCounter pour Horizon
+
+Un port de [TotemCounter d'uku](https://github.com/uku3lig/totemcounter) vers **Horizon**, sous
+forme de mod WebAssembly côté client. Il affiche le nombre de totems que chaque joueur a pop,
+ajouté à son nametag, et le nombre de totems que vous portez sous le réticule.
+
+Le comptage se fait côté client, comme dans l'original : le mod écoute le son de totem de chaque
+joueur qui pop, donc il fonctionne sur n'importe quel serveur, moddé ou non, sans rien installer
+côté serveur. Les compteurs sont conservés par monde et remis à zéro à la mort d'un joueur ou à
+l'apparition d'une ligne de fin de manche dans le chat.
+
+Ceci est un port indépendant, pas le mod original. L'original est un mod Fabric pour Minecraft
+Java ; ce paquet est un `.hmod` pour le chargeur de mods d'Horizon.
+
+## Crédits
+
+- Mod original : **TotemCounter** par **uku** ([uku3lig](https://github.com/uku3lig)) —
+  <https://github.com/uku3lig/totemcounter>, sous licence MIT.
+- Port Horizon : **Xileon-exe**, sous licence MIT.
+
+La licence MIT et l'avis de l'original sont conservés dans [`LICENSE`](LICENSE) et
+[`NOTICE.md`](NOTICE.md), et sont embarqués dans le `.hmod`. Merci à uku pour le mod et pour le
+source sur lequel ce port est construit.
+
+## Installation
+
+1. Téléchargez [`TotemCounter-1.1.0.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/1.1.0/TotemCounter-1.1.0.hmod)
+   depuis la [release 1.1.0](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/1.1.0).
+2. Placez-le dans le dossier de mods d'Horizon. Sous Windows, c'est `%APPDATA%\horizon\horizon-mods\`.
+3. Lancez Horizon et activez **TotemCounter** dans **Options → Mods**.
+4. Rejoignez un monde ou un serveur. Rien n'est à installer côté serveur.
+
+Le mod est uniquement côté client (`side = "client"`). Ses réglages apparaissent sur sa page dans
+**Options → Mods**.
+
+## Réglages
+
+| Réglage | Défaut | Effet |
+| --- | --- | --- |
+| `display_enabled` | activé | Dessine l'icône de totem et le compte sous le réticule. |
+| `x`, `y` | `-1`, `-1` | Position du compteur ; `-1` sur un axe signifie automatique (centré au-dessus de la barre rapide). |
+| `use_default_totem` | désactivé | Utilise la texture de totem du mod au lieu de l'icône d'objet `minecraft:totem_of_undying`. |
+| `display_colors` | activé | Colore le compte avec les échelles de couleurs des totems et des pops. |
+| `outline_thickness` | `1` | Largeur en pixels GUI du contour noir autour des chiffres, `0`–`3`. Spécifique au port : il remplace l'ombre que le moteur de texte donnait à l'original. |
+| `colored_xp_bar` | désactivé | Dessine la barre d'expérience comme une barre plate teintée de la couleur du compte. |
+| `always_show_bar` | désactivé | Garde la barre colorée visible au-delà de dix totems. |
+| `show_pop_counter` | désactivé | Affiche votre propre nombre de pops sous le réticule au lieu des totems que vous portez. |
+| `counter_enabled` | activé | Ajoute le nombre de pops au nametag de chaque joueur. |
+| `separator` | activé | Place un `\| ` gris entre le nom et le compte. |
+| `counter_colors` | activé | Colore le compte ajouté. |
+
+Commandes : `/resetcounter` efface tous les comptes, `/resetcounter <joueur>` en efface un,
+`/showpops` liste les comptes et `/showpops <joueur>` affiche celui d'un joueur. L'argument joueur
+est un nom de profil, pas un sélecteur. **F10** réinitialise le compteur, comme dans l'original.
+
+## Ce qu'Horizon ne permet pas
+
+Voici les points où le port diffère de l'original parce que la plateforme n'a pas d'équivalent. Le
+registre complet, comportement par comportement, est dans [`PARITY.md`](PARITY.md).
+
+| Fonction de l'original | État ici | Raison |
+| --- | --- | --- |
+| Compteur dans la liste des joueurs (`showInTab`) | **Indisponible** ; le réglage a été retiré en 1.1.0 | Aucune API ne modifie le nom dessiné par la liste des joueurs : la liste du client est en lecture seule, le hook de formatage de nom est côté serveur (et ne verrait pas les compteurs de ce client), et la couche HUD `tab_list` n'expose aucune géométrie de ligne pour dessiner par-dessus. |
+| Compteur sur les nametags dessinés en text displays | **Bloqué** | Le client ne peut ni lire ni modifier l'état de rendu ou le texte d'un text display ; un serveur qui dessine les nametags en text displays n'affiche donc aucun compteur. |
+| Toast de réinitialisation | **Approximé** | Aucune API ne crée de toast, donc la confirmation est une ligne de chat. |
+| `/resetcounter <joueur>` et `/showpops <joueur>` | **Approximé** | Les commandes client ne résolvent pas les sélecteurs : l'argument est un nom de profil, sans complétion. |
+| Compteurs effacés à la mort | **Approximé** | Un client ne reçoit pas la santé des autres joueurs ; le port utilise la santé du joueur local et les lignes de chat `death.*`. |
+| Attribution des pops | **Approximé** | Horizon n'a pas de hook d'événement d'entité côté client, donc un pop est attribué par le son de totem au joueur le plus proche dans un rayon de trois blocs. Deux joueurs qui pop au même endroit dans le même tick peuvent être inversés. |
+| Barre d'expérience colorée | **Approximé** | La teinte couvre la barre vanilla au lieu de remplacer son blit de fond, et le niveau est redessiné par-dessus. |
+| Écran de configuration à deux onglets d'ukulib et sélecteur de position | **Hors périmètre** | API d'écran propres à Java ; Horizon dessine les réglages sur la page du mod et `x`/`y` sont des réglages numériques. |
+
+## Licence
+
+MIT. Voir [`LICENSE`](LICENSE) pour l'avis de copyright de l'original et celui du port, et
+[`NOTICE.md`](NOTICE.md) pour l'attribution.
