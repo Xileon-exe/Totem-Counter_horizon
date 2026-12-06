@@ -96,8 +96,17 @@ counterpart. The full behaviour-by-behaviour ledger is in [`PARITY.md`](PARITY.m
 ## Development
 
 CI runs the locale parity check and `rustfmt --check` on every push and pull request. The
-Horizon SDK is not installed on the runner, so `cargo horizon-mod check` is not part of CI; run
-it locally before a release.
+Horizon SDK is not installed on the runner, so `cargo horizon-mod check` and the unit tests are
+not part of CI; run them locally before a release:
+
+```sh
+cargo test --lib
+cargo horizon-mod check
+```
+
+The tests need the API crates the SDK installs under the gitignored `.horizon/`, which is why a
+bare GitHub runner cannot run them. `cargo test --lib` covers the host-free rules in
+`src/logic.rs`: counting, display and reset decisions.
 
 ## Licence
 

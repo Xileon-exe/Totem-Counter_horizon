@@ -97,8 +97,17 @@ registre complet, comportement par comportement, est dans [`PARITY.md`](PARITY.m
 ## Développement
 
 La CI exécute le contrôle de parité des locales et `rustfmt --check` à chaque push et pull
-request. Le SDK Horizon n'est pas installé sur le runner, donc `cargo horizon-mod check` ne fait
-pas partie de la CI ; à lancer localement avant une release.
+request. Le SDK Horizon n'est pas installé sur le runner, donc `cargo horizon-mod check` et les
+tests unitaires ne font pas partie de la CI ; à lancer localement avant une release :
+
+```sh
+cargo test --lib
+cargo horizon-mod check
+```
+
+Les tests ont besoin des crates d'API que le SDK installe dans `.horizon/` (ignoré par Git),
+d'où l'impossibilité de les lancer sur un runner GitHub nu. `cargo test --lib` couvre les règles
+sans hôte de `src/logic.rs` : comptage, affichage et réinitialisation.
 
 ## Licence
 

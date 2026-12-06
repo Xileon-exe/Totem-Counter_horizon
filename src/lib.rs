@@ -24,15 +24,18 @@
 //! player and every player the server sent, not only the one `host.player` resolves), by the
 //! profile name `entity_name` reads from it.
 
+mod logic;
+
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
+use logic::{Config, LINE_HEIGHT, OUTLINE_PX_DEFAULT, OUTLINE_PX_MAX, count_color, pop_color};
 use mod_api::text::{TextContent, TextStyle};
 use mod_api::{
     ClientChatReceivedEvent, ClientHost, ClientTickPostEvent, Command, CommandEvent, DrawContext,
     Flow, GuiLayer, GuiLayerDrawEvent, GuiLayerPlacement, Hand, Hooks, Identifier, ItemKey,
-    ItemStack, KeyRegistration, LivingRef, LoopContext, PlaySoundEvent, PlayerNameFormatEvent,
-    PlayerRef, RegisterClientCommandsEvent, RegisterGuiLayersEvent, RegisterRuntimeSpritesEvent,
-    Registrar, RegistrationContext, RuntimeSprite, SettingSpec, Text, TextureAtlas,
+    KeyRegistration, LivingRef, LoopContext, PlaySoundEvent, PlayerNameFormatEvent, PlayerRef,
+    RegisterClientCommandsEvent, RegisterGuiLayersEvent, RegisterRuntimeSpritesEvent, Registrar,
+    RegistrationContext, RuntimeSprite, SettingSpec, Text, TextureAtlas,
 };
 
 const MOD_ID: &str = "totemcounter";
@@ -45,8 +48,6 @@ const LAYER_HUD: &str = "totemcounter:hud";
 const LAYER_BAR: &str = "totemcounter:xp_bar";
 /// The sound the client plays at the popping player's feet for entity event 35.
 const TOTEM_SOUND: &str = "minecraft:item.totem.use";
-/// `Font.lineHeight`, as vanilla's.
-const LINE_HEIGHT: i32 = 9;
 /// The experience bar's vanilla rectangle: `[width / 2 - 91, height - 32 + 3, 182, 5]`.
 const XP_BAR_W: f32 = 182.0;
 const XP_BAR_H: f32 = 5.0;
@@ -55,67 +56,12 @@ const XP_BAR_H: f32 = 5.0;
 const XP_BAR_TOP: f32 = 29.0;
 /// The black of every outline pass.
 const OUTLINE_BLACK: u32 = 0xFF00_0000;
-/// `outline_thickness`: the digits' outline width in whole GUI pixels, none to three, one by
-/// default (the one-pixel ring 0.2.0 shipped). GUI text sits on a whole-pixel grid and
-/// `GuiDraw::Text` carries no outline of its own, so the ring is one text pass per pixel of
-/// width: a percentage of the glyph height only rounded back to these four values, over a range
-/// whose steps did not all change anything.
-const OUTLINE_PX_MAX: i32 = 3;
-const OUTLINE_PX_DEFAULT: i32 = 1;
 /// `ContextualBar.extractExperienceLevel`: the level number's fill.
 const LEVEL_NUMBER: u32 = 0xFF80_FF20;
 
 /// Vanilla's `gui/totem.png` replacement (16x16) and the white 182x5 bar, as in the jar.
 const TOTEM_PNG: &[u8] = include_bytes!("../assets/totemcounter/gui/totem.png");
 const BAR_PNG: &[u8] = include_bytes!("../assets/totemcounter/gui/bar.png");
-
-/// `TotemCounter.CUSTOM_TOTEMS`: items that count as totems beside `minecraft:totem_of_undying`.
-const CUSTOM_TOTEMS: [&str; 1] = ["voidtotem:totem_of_void_undying"];
-
-/// `MixinChatComponent.roundEndMessages`: a chat line containing one of these clears the counter.
-const ROUND_END_MESSAGES: [&str; 5] = [
-    "Winners:",
-    "has won the round.",
-    "has won the game!",
-    "Winner: NONE!",
-    "Match Complete",
-];
-
-/// `TotemCounterConfig`'s fields and defaults, in the original's order.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-struct Config {
-    display_enabled: bool,
-    x: i32,
-    y: i32,
-    use_default_totem: bool,
-    display_colors: bool,
-    /// Port-only, in whole GUI pixels (0..=3): the width of the digits' outline, on top of the
-    /// original's twelve fields.
-    outline_thickness: i32,
-    colored_xp_bar: bool,
-    always_show_bar: bool,
-    show_pop_counter: bool,
-    counter_enabled: bool,
-    separator: bool,
-    counter_colors: bool,
-}
-
-impl Config {
-    const DEFAULT: Self = Self {
-        display_enabled: true,
-        x: -1,
-        y: -1,
-        use_default_totem: false,
-        display_colors: true,
-        outline_thickness: OUTLINE_PX_DEFAULT,
-        colored_xp_bar: false,
-        always_show_bar: false,
-        show_pop_counter: false,
-        counter_enabled: true,
-        separator: true,
-        counter_colors: true,
-    };
-}
 
 /// The config as last read from the settings store, for the hooks that get no host.
 static CONFIG: Mutex<Config> = Mutex::new(Config::DEFAULT);
@@ -128,43 +74,12 @@ static CONFIG: Mutex<Config> = Mutex::new(Config::DEFAULT);
 /// `entity_uuid` is server-only, and the player list an earlier port took the UUIDs from is the
 /// tab overlay's, cut at 80 entries and empty on a server that hides it, which left whole
 /// servers without a counter.
-static POPS: Mutex<Pops> = Mutex::new(Pops::new());
-
-/// Every world's counters, and which world the client is in. The identity is the one
-/// `current_world` reads: an integrated world's save folder, a joined server's address, else
-/// whatever name the connection has. Before a world is known the mod counts in one unnamed
-/// world of its own, which is what a build before this one did everywhere.
-struct Pops {
-    current: Option<String>,
-    worlds: Vec<(String, Vec<(String, i32)>)>,
-}
-
-impl Pops {
-    const fn new() -> Self {
-        Self {
-            current: None,
-            worlds: Vec::new(),
-        }
-    }
-
-    /// The counters of the world `current` names, made on first use.
-    fn entries(&mut self) -> &mut Vec<(String, i32)> {
-        let key = self.current.clone().unwrap_or_default();
-        let index = match self.worlds.iter().position(|(world, _)| *world == key) {
-            Some(index) => index,
-            None => {
-                self.worlds.push((key, Vec::new()));
-                self.worlds.len() - 1
-            }
-        };
-        &mut self.worlds[index].1
-    }
-}
+static POPS: Mutex<logic::WorldPops> = Mutex::new(logic::WorldPops::new());
 
 /// Run `f` over the counters of the world now open.
-fn pops_with<T>(f: impl FnOnce(&mut Vec<(String, i32)>) -> T) -> T {
+fn pops_with<T>(f: impl FnOnce(&mut logic::WorldPops) -> T) -> T {
     let mut pops = lock(&POPS);
-    f(pops.entries())
+    f(&mut pops)
 }
 
 /// The world the client is in, as `ClientServer` names it: an integrated world's save folder
@@ -188,9 +103,7 @@ fn sync_world(host: &dyn ClientHost) {
         return;
     };
     let mut pops = lock(&POPS);
-    if pops.current.as_deref() != Some(world.as_str()) {
-        pops.current = Some(world);
-    }
+    pops.set_world(world);
 }
 /// Futile pop sounds heard since the last tick, by position.
 static PENDING: Mutex<Vec<[f64; 3]>> = Mutex::new(Vec::new());
@@ -203,44 +116,6 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 fn config() -> Config {
     *lock(&CONFIG)
-}
-
-// ---------------------------------------------------------------------------------------------
-// Colours, ported from `TotemCounter.getPopColor`, `getTotemColor` and `getColor`.
-// ---------------------------------------------------------------------------------------------
-
-/// `getPopColor`: light green for 1-2, dark green 3-4, yellow 5-6, gold 7-8, red otherwise.
-fn pop_color(pops: i32) -> u32 {
-    match pops {
-        1 | 2 => 0xFF55_FF55,
-        3 | 4 => 0xFF00_AA00,
-        5 | 6 => 0xFFFF_FF55,
-        7 | 8 => 0xFFFF_AA00,
-        _ => 0xFFFF_5555,
-    }
-}
-
-/// `getTotemColor`: the same ladder inverted, red for 1-2 and light green otherwise.
-fn totem_color(amount: i32) -> u32 {
-    match amount {
-        1 | 2 => 0xFFFF_5555,
-        3 | 4 => 0xFFFF_AA00,
-        5 | 6 => 0xFFFF_FF55,
-        7 | 8 => 0xFF00_AA00,
-        _ => 0xFF55_FF55,
-    }
-}
-
-/// `getColor`: white when colours are off, else the ladder of the count's mode.
-fn count_color(cfg: &Config, count: i32) -> u32 {
-    if !cfg.display_colors {
-        return 0xFFFF_FFFF;
-    }
-    if cfg.show_pop_counter {
-        pop_color(count)
-    } else {
-        totem_color(count)
-    }
 }
 
 fn style_of(argb: u32) -> TextStyle {
@@ -287,51 +162,37 @@ fn header() -> Text {
 // ---------------------------------------------------------------------------------------------
 
 fn pops_get(name: &str) -> i32 {
-    pops_has(name).unwrap_or(0)
+    pops_with(|pops| pops.get(name))
 }
 
 /// The count recorded for `name` in the world now open; a server that changes the case of the
 /// name it sends still matches the entity's own spelling.
 fn pops_has(name: &str) -> Option<i32> {
-    pops_with(|entries| {
-        entries
-            .iter()
-            .find(|(listed, _)| listed == name)
-            .or_else(|| {
-                entries
-                    .iter()
-                    .find(|(listed, _)| listed.eq_ignore_ascii_case(name))
-            })
-            .map(|(_, count)| *count)
-    })
+    pops_with(|pops| pops.has(name))
 }
 
 /// `pops.compute(uuid, (_, i) -> i == null ? 1 : i + 1)`.
 fn pops_bump(name: &str) {
-    pops_with(
-        |entries| match entries.iter_mut().find(|(listed, _)| listed == name) {
-            Some((_, count)) => *count += 1,
-            None => entries.push((name.to_owned(), 1)),
-        },
-    )
+    pops_with(|pops| pops.bump(name));
 }
 
 /// `pops.remove(uuid)`: whether a count was there to remove.
 fn pops_remove(name: &str) -> bool {
-    pops_with(|entries| {
-        let before = entries.len();
-        entries.retain(|(listed, _)| listed != name && !listed.eq_ignore_ascii_case(name));
-        entries.len() != before
-    })
+    pops_with(|pops| pops.remove(name))
 }
 
 /// `TotemCounter.pops.clear()` for the world now open, as a round's end does.
 fn pops_clear() {
-    pops_with(|entries| entries.clear());
+    pops_with(|pops| pops.clear());
 }
 
 fn pops_snapshot() -> Vec<(String, i32)> {
-    pops_with(|entries| entries.clone())
+    pops_with(|pops| pops.snapshot())
+}
+
+/// The names currently counted in the open world.
+fn pops_names() -> Vec<String> {
+    pops_snapshot().into_iter().map(|(name, _)| name).collect()
 }
 
 /// This player's pop count, from the profile name the game formatted around: the username a
@@ -362,63 +223,36 @@ fn append_plain(text: &Text, out: &mut String) {
 // Item counting, ported from `TotemCounter.isTotem` and `getCount`.
 // ---------------------------------------------------------------------------------------------
 
-fn is_totem(id: &str) -> bool {
-    id == "minecraft:totem_of_undying" || CUSTOM_TOTEMS.contains(&id)
-}
-
-fn is_totem_stack(host: &dyn mod_api::Host, stack: &ItemStack) -> bool {
-    is_totem(&stack.item().id(host))
-}
-
 /// `getCount`: the pop count when `show_pop_counter`, else every totem in the main inventory
 /// plus the off hand (`Inventory.getNonEquipmentItems()` and `SLOT_OFFHAND`).
 fn count_totems(host: &dyn ClientHost, player: PlayerRef, cfg: &Config) -> i32 {
-    if cfg.show_pop_counter {
-        // The entity's name is the profile name on a client; `player_name` is the same string
-        // from the host's own player record, so the HUD keeps its count if one read misses.
-        let name = player.entity().name(host).or_else(|| player.name(host));
-        return name.map_or(0, |name| pops_get(&name));
-    }
-
-    let mut total: i32 = 0;
-    if let Some(inventory) = player.inventory(host) {
-        for stack in &inventory {
-            if is_totem_stack(host, stack) {
-                total += stack.count() as i32;
+    logic::count_for_display(
+        cfg.show_pop_counter,
+        || {
+            let mut total = 0;
+            if let Some(inventory) = player.inventory(host) {
+                for stack in &inventory {
+                    total += logic::totem_units(stack.item().id(host), stack.count() as i32);
+                }
             }
-        }
-    }
-    let off_hand = LivingRef::new(player.entity());
-    if let Some(stack) = off_hand.hand_item(host, Hand::Off) {
-        if is_totem_stack(host, &stack) {
-            total += stack.count() as i32;
-        }
-    }
-    total
+            if let Some(stack) = LivingRef::new(player.entity()).hand_item(host, Hand::Off) {
+                total += logic::totem_units(stack.item().id(host), stack.count() as i32);
+            }
+            total
+        },
+        || {
+            // The entity's name is the profile name on a client; `player_name` is the same
+            // string from the host's own player record, so the HUD keeps its count if one read
+            // misses.
+            let name = player.entity().name(host).or_else(|| player.name(host));
+            name.map_or(0, |name| pops_get(&name))
+        },
+    )
 }
 
 // ---------------------------------------------------------------------------------------------
 // HUD drawing.
 // ---------------------------------------------------------------------------------------------
-
-/// `Ukutils.getTextCoords(text, screenWidth, font, x, y, 16, 16)`: centred on the 16x16 icon,
-/// moved to its right or left when the icon is off-centre.
-fn text_coords(text_width: i32, screen_width: i32, x: i32, y: i32) -> (i32, i32) {
-    const WIDTH: i32 = 16;
-    const HEIGHT: i32 = 16;
-    let mut tx = x + (WIDTH / 2) - (text_width / 2);
-    let mut ty = y + HEIGHT + 2 - LINE_HEIGHT;
-    let rx = x - ((screen_width - WIDTH) / 2);
-    if rx.abs() >= 2 {
-        tx = if rx < 0 {
-            x + WIDTH + 2
-        } else {
-            x - 2 - text_width
-        };
-        ty = y + (HEIGHT / 2) - (LINE_HEIGHT / 2);
-    }
-    (tx, ty)
-}
 
 /// A line of text with a black outline, filled flat (no shadow) on top.
 ///
@@ -490,11 +324,7 @@ fn draw_totem_counter(host: &dyn ClientHost, draw: &mut dyn DrawContext) {
         return;
     }
 
-    let text = if cfg.show_pop_counter {
-        format!("-{count}")
-    } else {
-        count.to_string()
-    };
+    let text = logic::hud_text(cfg.show_pop_counter, count);
 
     let [gui_w, gui_h] = draw.size();
     let (gui_w, gui_h) = (gui_w as i32, gui_h as i32);
@@ -521,7 +351,7 @@ fn draw_totem_counter(host: &dyn ClientHost, draw: &mut dyn DrawContext) {
     }
 
     let text_width = draw.text_width(&text);
-    let (tx, ty) = text_coords(text_width as i32, gui_w, x, y);
+    let (tx, ty) = logic::text_coords(text_width as i32, gui_w, x, y);
     // No shadow, as `renderTotemCounter` draws it, but an outline: the digits sit on the icon's
     // own gold and green, and a flat digit of the same family disappears into it (see
     // `draw_outlined_text`).
@@ -548,7 +378,7 @@ fn draw_colored_bar(host: &dyn ClientHost, draw: &mut dyn DrawContext) {
         return;
     }
     let count = count_totems(host, player, &cfg);
-    let should_render = cfg.colored_xp_bar && (count <= 10 || cfg.always_show_bar) && count != 0;
+    let should_render = logic::should_render_bar(&cfg, count);
     if !should_render {
         return;
     }
@@ -687,21 +517,14 @@ fn reset_on_death(host: &dyn ClientHost, message: &Text) {
     if let Some(victim) = arguments.first() {
         let rendered = host.text_string(victim).ok();
         let literal = plain_text(victim);
-        for candidate in [rendered.as_deref(), Some(literal.as_str())]
-            .into_iter()
-            .flatten()
+        if let Some(name) = logic::death_victim_target(rendered.as_deref(), &literal, &pops_names())
         {
-            if pops_remove(candidate) {
-                return;
-            }
-            if let Some(name) = pops_name_within(candidate) {
-                pops_remove(&name);
-                return;
-            }
+            pops_remove(&name);
+            return;
         }
     }
     let rendered = host.text_string(line).unwrap_or_default();
-    if let Some(name) = pops_first_in(&rendered) {
+    if let Some(name) = logic::first_in(&rendered, &pops_names()) {
         pops_remove(&name);
     }
 }
@@ -725,74 +548,12 @@ fn reset_local_if_dead(host: &dyn ClientHost) {
     let Some(player) = host.local_player() else {
         return;
     };
-    let dead = LivingRef::new(player.entity())
-        .health(host)
-        .is_some_and(|health| health <= 0.0);
-    if !dead {
+    if !logic::is_dead(LivingRef::new(player.entity()).health(host)) {
         return;
     }
     if let Some(name) = player.entity().name(host).or_else(|| player.name(host)) {
         pops_remove(&name);
     }
-}
-
-/// `outline_thickness` as the pixel width to draw: the setting is the pixel count, and a stored
-/// value above its range is one the previous 0.2.0 build wrote when it read the setting as a
-/// percentage of the nine-row line — converted here so 10 % still draws the one-pixel ring it
-/// drew then, rather than becoming the three-pixel maximum.
-fn outline_pixels(value: f64) -> i32 {
-    let value = value.round() as i32;
-    if value > OUTLINE_PX_MAX {
-        return ((value * LINE_HEIGHT + 50) / 100).clamp(0, OUTLINE_PX_MAX);
-    }
-    value.clamp(0, OUTLINE_PX_MAX)
-}
-
-/// Whether `name` sits in `text` as a whole word, ignoring ASCII case: neither neighbour is a
-/// letter, a digit or `_`, so `[RED] Alice` holds `Alice` and `Alice2` does not.
-fn contains_word(text: &str, name: &str) -> bool {
-    word_index(text, name).is_some()
-}
-
-/// A counted player named inside `text` as a whole word, longest first, so `Alice` wins over a
-/// shorter name it contains.
-fn pops_name_within(text: &str) -> Option<String> {
-    pops_snapshot()
-        .into_iter()
-        .map(|(name, _)| name)
-        .filter(|name| contains_word(text, name))
-        .max_by_key(|name| name.len())
-}
-
-/// The counted name whose whole-word appearance starts earliest in `text`.
-fn pops_first_in(text: &str) -> Option<String> {
-    pops_snapshot()
-        .into_iter()
-        .filter_map(|(name, _)| word_index(text, &name).map(|at| (at, name)))
-        .min_by_key(|(at, _)| *at)
-        .map(|(_, name)| name)
-}
-
-fn word_index(text: &str, name: &str) -> Option<usize> {
-    if name.is_empty() {
-        return None;
-    }
-    // Both sides are lowercased ASCII-only, so the byte offsets still line up.
-    let haystack = text.to_ascii_lowercase();
-    let needle = name.to_ascii_lowercase();
-    for (start, _) in haystack.match_indices(needle.as_str()) {
-        let end = start + needle.len();
-        let before = haystack[..start].chars().next_back();
-        let after = haystack[end..].chars().next();
-        if before.is_none_or(|c| !is_word_char(c)) && after.is_none_or(|c| !is_word_char(c)) {
-            return Some(start);
-        }
-    }
-    None
-}
-
-fn is_word_char(c: char) -> bool {
-    c.is_alphanumeric() || c == '_'
 }
 
 fn show_player_pops(host: &mut dyn ClientHost, name: &str) {
@@ -813,26 +574,7 @@ fn show_player_pops(host: &mut dyn ClientHost, name: &str) {
 // ---------------------------------------------------------------------------------------------
 
 fn read_config(host: &dyn ClientHost) -> Config {
-    Config {
-        display_enabled: host.setting_bool("display_enabled").unwrap_or(true),
-        x: host
-            .setting_f64("x")
-            .map_or(-1, |value| value.round() as i32),
-        y: host
-            .setting_f64("y")
-            .map_or(-1, |value| value.round() as i32),
-        use_default_totem: host.setting_bool("use_default_totem").unwrap_or(false),
-        display_colors: host.setting_bool("display_colors").unwrap_or(true),
-        outline_thickness: host
-            .setting_f64("outline_thickness")
-            .map_or(OUTLINE_PX_DEFAULT, outline_pixels),
-        colored_xp_bar: host.setting_bool("colored_xp_bar").unwrap_or(false),
-        always_show_bar: host.setting_bool("always_show_bar").unwrap_or(false),
-        show_pop_counter: host.setting_bool("show_pop_counter").unwrap_or(false),
-        counter_enabled: host.setting_bool("counter_enabled").unwrap_or(true),
-        separator: host.setting_bool("separator").unwrap_or(true),
-        counter_colors: host.setting_bool("counter_colors").unwrap_or(true),
-    }
+    logic::read_config_from(|key| host.setting_bool(key), |key| host.setting_f64(key))
 }
 
 fn refresh_config(host: &dyn ClientHost) {
@@ -890,12 +632,12 @@ fn resolve_pops(host: &mut dyn ClientHost) {
             continue;
         };
 
-        let mut best: Option<(f64, String)> = None;
+        let mut candidates = Vec::new();
         for entity in entities {
             let Some(feet) = entity.position(host) else {
                 continue;
             };
-            let distance = distance_sq(feet, position);
+            let distance = logic::distance_sq(feet, position);
             if distance > REACH * REACH {
                 continue;
             }
@@ -903,30 +645,13 @@ fn resolve_pops(host: &mut dyn ClientHost) {
             let player = entity
                 .kind(host)
                 .is_some_and(|kind| kind.id(host) == "minecraft:player");
-            if !player {
-                continue;
-            }
-            let Some(name) = entity.name(host) else {
-                continue;
-            };
-            if best
-                .as_ref()
-                .is_none_or(|(best_distance, _)| distance < *best_distance)
-            {
-                best = Some((distance, name));
-            }
+            let name = if player { entity.name(host) } else { None };
+            candidates.push((distance, player, name));
         }
-        if let Some((_, name)) = best {
+        if let Some(name) = logic::closest_player(&candidates, REACH) {
             pops_bump(&name);
         }
     }
-}
-
-fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
-    let dx = a[0] - b[0];
-    let dy = a[1] - b[1];
-    let dz = a[2] - b[2];
-    dx * dx + dy * dy + dz * dz
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1095,18 +820,22 @@ impl Hooks for Mod {
             return;
         };
 
+        let Some(suffix) = logic::name_suffix(&cfg, count) else {
+            return;
+        };
+
         // `text.copy().append(" ")`, the gray "| " when `separator`, then the coloured "-N",
         // pushed as the display name's children: the game's component stays as it built it.
-        event.displayname.children.push(Text::literal(" "));
-        if cfg.separator {
+        event.displayname.children.push(Text::literal(suffix.space));
+        if let Some(separator) = suffix.separator {
             event
                 .displayname
                 .children
-                .push(styled(Text::literal("| "), GRAY));
+                .push(styled(Text::literal(separator), GRAY));
         }
-        let mut counter = Text::literal(format!("-{count}"));
-        if cfg.counter_colors {
-            counter = styled(counter, pop_color(count));
+        let mut counter = Text::literal(suffix.counter);
+        if let Some(color) = suffix.color {
+            counter = styled(counter, color);
         }
         event.displayname.children.push(counter);
     }
@@ -1121,10 +850,7 @@ impl Hooks for Mod {
         let Ok(line) = host.text_string(&event.message) else {
             return Flow::Continue;
         };
-        if ROUND_END_MESSAGES
-            .iter()
-            .any(|marker| line.contains(marker))
-        {
+        if logic::is_round_end(&line) {
             pops_clear();
         }
         Flow::Continue
