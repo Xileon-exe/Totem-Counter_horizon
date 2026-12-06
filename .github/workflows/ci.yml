@@ -1,0 +1,26 @@
+# The Horizon SDK is not installed on GitHub's runners. `cargo horizon-mod
+# check`/`build` fetch it into the gitignored .horizon/ and need the pinned
+# toolchain, so they are not part of this workflow; run them locally.
+# `cargo fmt` would also resolve the path dependency under .horizon/, so the
+# format check runs rustfmt on the source directly.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  locales-and-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Locale parity
+        run: python3 tools/check_locales.py
+      - name: Rust formatting
+        run: rustfmt --edition 2024 --check src/lib.rs

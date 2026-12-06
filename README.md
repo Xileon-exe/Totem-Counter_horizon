@@ -93,6 +93,12 @@ counterpart. The full behaviour-by-behaviour ledger is in [`PARITY.md`](PARITY.m
 | Coloured experience bar | **Approximated** | The tint covers the vanilla bar instead of replacing its background blit, and the level number is redrawn over it. |
 | ukulib's two-tab config screen and position picker | **Out of scope** | Java-only screen APIs; Horizon draws the settings on the mod's page and `x`/`y` are range settings. |
 
+## Development
+
+CI runs the locale parity check and `rustfmt --check` on every push and pull request. The
+Horizon SDK is not installed on the runner, so `cargo horizon-mod check` is not part of CI; run
+it locally before a release.
+
 ## Licence
 
 MIT. See [`LICENSE`](LICENSE) for the original copyright notice and the port's, and

@@ -94,6 +94,12 @@ registre complet, comportement par comportement, est dans [`PARITY.md`](PARITY.m
 | Barre d'expérience colorée | **Approximé** | La teinte couvre la barre vanilla au lieu de remplacer son blit de fond, et le niveau est redessiné par-dessus. |
 | Écran de configuration à deux onglets d'ukulib et sélecteur de position | **Hors périmètre** | API d'écran propres à Java ; Horizon dessine les réglages sur la page du mod et `x`/`y` sont des réglages numériques. |
 
+## Développement
+
+La CI exécute le contrôle de parité des locales et `rustfmt --check` à chaque push et pull
+request. Le SDK Horizon n'est pas installé sur le runner, donc `cargo horizon-mod check` ne fait
+pas partie de la CI ; à lancer localement avant une release.
+
 ## Licence
 
 MIT. Voir [`LICENSE`](LICENSE) pour l'avis de copyright de l'original et celui du port, et
