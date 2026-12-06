@@ -87,7 +87,7 @@ Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCoun
 
 `port-work/jar/` — the unpacked original `.jar` (1.13.0), read-only reference for mixins, assets and config.
 `port-work/src-repo/` — the original source repository, read-only: `common/TotemCounter.java`, `config/TotemCounterConfig.java`, the mixins, the fabric tree, and ukulib's `Ukutils.getTextCoords`.
-`port-work/totemcounter/` — the Horizon port (this mod): Rust source in `src/`, manifest `horizon-mod.toml`, shipped assets in `assets/`, the locale check in `tools/`, the built `mod.wasm`, and the package `TotemCounter-1.1.1.hmod` copied to the workspace root.
+`port-work/totemcounter/` — the Horizon port (this mod): Rust source in `src/`, manifest `horizon-mod.toml`, shipped assets in `assets/`, the locale check in `tools/`, the built `mod.wasm`, and the package `TotemCounter-1.1.2.hmod` copied to the workspace root.
 `port-work/symbol-tables/*.rs` — generated SDK `host_import!` tables for the builds this package is proved against.
 `port-work/*.py` — import extraction and set-vs-set comparison for the proof above.
 
@@ -104,9 +104,11 @@ reset of #18, and the per-world counters of #39; `1.0.0` is the first release, a
 setting (#21): no API could implement it, so the option is gone rather than left without effect;
 nothing else changed. `1.1.1` gives each of the 12 settings the tooltip key of #34 (Horizon's
 `SettingSpec::tooltip`, shown on the setting's row in Options > Mods) and completes the three
-locales; no behaviour changed.
+locales; no behaviour changed. `1.1.2` moves the host-free decisions into `src/logic.rs` and adds
+49 unit tests; no setting, text or hook signature changed.
 
-The port is all in one file, `src/lib.rs` (1159 lines): the 11 settings, the HUD draw, the coloured XP bar, the pop-counting path, the four commands, the F10 key, the textures and languages, the `player_name_format` hook, the per-world counter maps and the two death signals.
+The port's hooks and host calls live in `src/lib.rs`; the host-free counting, display and reset
+decisions live in `src/logic.rs`, with their tests in `src/logic/tests.rs`.
 
 The wasm boundary imports a whole host area once a mod reaches it through `Host`, not only the
 methods the mod calls, so one method a newer build added to an area makes the package

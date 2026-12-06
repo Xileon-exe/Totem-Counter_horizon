@@ -26,8 +26,8 @@ source sur lequel ce port est construit.
 
 ## Installation
 
-1. Téléchargez [`TotemCounter-1.1.1.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/1.1.1/TotemCounter-1.1.1.hmod)
-   depuis la [release 1.1.1](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/1.1.1).
+1. Téléchargez [`TotemCounter-1.1.2.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/1.1.2/TotemCounter-1.1.2.hmod)
+   depuis la [release 1.1.2](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/1.1.2).
 2. Placez-le dans le dossier de mods d'Horizon. Sous Windows, c'est `%APPDATA%\horizon\horizon-mods\`.
 3. Lancez Horizon et activez **TotemCounter** dans **Options → Mods**.
 4. Rejoignez un monde ou un serveur. Rien n'est à installer côté serveur.
@@ -37,17 +37,17 @@ Le mod est uniquement côté client (`side = "client"`). Ses réglages apparaiss
 
 ### Build de test : libellés expliqués
 
-`dist/TotemCounter-1.1.1-labels.hmod` est un paquet de test local, pas une release. C'est le même
+`dist/TotemCounter-1.1.2-labels.hmod` est un paquet de test local, pas une release. C'est le même
 mod (même identifiant, même version, même wasm) avec l'explication courte écrite dans le libellé
 de chaque réglage, pour les écrans qui ne dessinent d'infobulle que pour les curseurs. Le paquet
-normal est `dist/TotemCounter-1.1.1.hmod`.
+normal est `dist/TotemCounter-1.1.2.hmod`.
 
 Les deux partagent l'identifiant `totemcounter` : n'en installez qu'un.
 
 1. Quittez Horizon.
 2. Dans `%APPDATA%\horizon\horizon-mods\`, retirez le `.hmod` TotemCounter présent.
 3. Mettez l'autre à sa place : `...-labels.hmod` pour tester les libellés longs,
-   `...-1.1.1.hmod` pour revenir au normal.
+   `...-1.1.2.hmod` pour revenir au normal.
 4. Lancez le jeu. Les réglages gardent leurs valeurs : même identifiant et mêmes clés.
 
 La variante se construit avec `python3 tools/build_labels_variant.py` (profil `labels`). Le script
