@@ -26,14 +26,34 @@ source sur lequel ce port est construit.
 
 ## Installation
 
-1. Téléchargez [`TotemCounter-1.1.0.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/1.1.0/TotemCounter-1.1.0.hmod)
-   depuis la [release 1.1.0](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/1.1.0).
+1. Téléchargez [`TotemCounter-1.1.1.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/1.1.1/TotemCounter-1.1.1.hmod)
+   depuis la [release 1.1.1](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/1.1.1).
 2. Placez-le dans le dossier de mods d'Horizon. Sous Windows, c'est `%APPDATA%\horizon\horizon-mods\`.
 3. Lancez Horizon et activez **TotemCounter** dans **Options → Mods**.
 4. Rejoignez un monde ou un serveur. Rien n'est à installer côté serveur.
 
 Le mod est uniquement côté client (`side = "client"`). Ses réglages apparaissent sur sa page dans
 **Options → Mods**.
+
+### Build de test : libellés expliqués
+
+`dist/TotemCounter-1.1.1-labels.hmod` est un paquet de test local, pas une release. C'est le même
+mod (même identifiant, même version, même wasm) avec l'explication courte écrite dans le libellé
+de chaque réglage, pour les écrans qui ne dessinent d'infobulle que pour les curseurs. Le paquet
+normal est `dist/TotemCounter-1.1.1.hmod`.
+
+Les deux partagent l'identifiant `totemcounter` : n'en installez qu'un.
+
+1. Quittez Horizon.
+2. Dans `%APPDATA%\horizon\horizon-mods\`, retirez le `.hmod` TotemCounter présent.
+3. Mettez l'autre à sa place : `...-labels.hmod` pour tester les libellés longs,
+   `...-1.1.1.hmod` pour revenir au normal.
+4. Lancez le jeu. Les réglages gardent leurs valeurs : même identifiant et mêmes clés.
+
+La variante se construit avec `python3 tools/build_labels_variant.py` (profil `labels`). Le script
+pose `variants/labels/lang/` et le marqueur de manifeste `label_profile = "explained"`, construit,
+puis restaure les fichiers normaux octet pour octet ; le paquet normal n'est jamais reconstruit.
+Les infobulles restent enregistrées dans les deux paquets.
 
 ## Réglages
 
@@ -50,6 +70,9 @@ Le mod est uniquement côté client (`side = "client"`). Ses réglages apparaiss
 | `counter_enabled` | activé | Ajoute le nombre de pops au nametag de chaque joueur. |
 | `separator` | activé | Place un `\| ` gris entre le nom et le compte. |
 | `counter_colors` | activé | Colore le compte ajouté. |
+
+Survolez un réglage dans **Options → Mods** pour une courte explication de ce qu'il change et où
+le voir en jeu.
 
 Commandes : `/resetcounter` efface tous les comptes, `/resetcounter <joueur>` en efface un,
 `/showpops` liste les comptes et `/showpops <joueur>` affiche celui d'un joueur. L'argument joueur

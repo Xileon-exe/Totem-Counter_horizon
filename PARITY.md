@@ -75,10 +75,10 @@ Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCoun
 |---|---|---|---|
 | 32 | `gui/totem.png` (16x16), `gui/bar.png` (182x5) | ported | Shipped in `assets/totemcounter/gui/`, embedded with `include_bytes!` and registered through `register_runtime_sprites` (a texture inside the `.hmod` is not picked up by the GUI atlas otherwise). |
 | 33 | `icon.png` | ported | Shipped at the package root. |
-| 34 | `en_us`, `fr_fr`, `de_de` | ported | All original keys kept except `totemcounter.config.tab` (#21, removed with its setting); the `§b` colour codes are applied as styles instead, and the port's own setting labels (the eleven, plus `outlineThickness`) were added to the three files. |
+| 34 | `en_us`, `fr_fr`, `de_de` | ported | All original keys kept except `totemcounter.config.tab` (#21, removed with its setting); the `§b` colour codes are applied as styles instead, and the port's own setting labels (the eleven, plus `outlineThickness`) were added to the three files. Every setting also carries a tooltip key (`<label>.tooltip`, with `display.colors` and `pop.colors` for the two settings that share the `Colors` label), in all three files. `totemcounter.experimental` is now in all three rather than `de_de` alone, so the locales hold the same key set. `tools/check_locales.py` fails when a locale is missing a key, has an extra one, leaves a value empty, or when `src/lib.rs` uses a `totemcounter.*` key that `en_us.json` does not define. |
 | 35 | `fabric.mod.json` entrypoints, `totemcounter*.mixins.json` | out of scope | Loader metadata; `horizon-mod.toml` is the only manifest here. |
 | 36 | ukulib (`UkulibHook`), ModMenu / Cloth Config integrations | out of scope | Java-only library and screen APIs. |
-| 37 | `totemcounter.experimental` (the mcpvp.club note, de_de only) | ported | Kept in `de_de.json`; Horizon has no update/warning screen to show it on. |
+| 37 | `totemcounter.experimental` (the mcpvp.club note) | ported | Kept in all three locale files; Horizon has no update/warning screen to show it on. |
 | 38 | `fabric.mod.json` authors | approximated | `horizon-mod.toml` names `Xileon-exe`, as asked. The original author's credit and the MIT notice stay in `NOTICE.md`, which ships in the `.hmod`. |
 
 | 39 | Counters belong to the world they were counted in | port-only | The original kept one `pops` map for the whole client session, so a count followed the player from a server to a single-player world. `POPS` is now one map per world, keyed by `ClientServer`: an integrated world's `save_folder` (the folder on disk, so renaming keeps its counts), a joined server's `address`, else its `name`. `sync_world` runs each tick and on each chat line and switches the map, so a world's counts are its own and are found again when the player returns to it in the same session. Not saved across a game restart, as in the original. A memory connection that names neither folder, address nor name (a splitscreen guest on a LAN world) has no identity to switch on and keeps the previous world's map. |
@@ -87,7 +87,7 @@ Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCoun
 
 `port-work/jar/` — the unpacked original `.jar` (1.13.0), read-only reference for mixins, assets and config.
 `port-work/src-repo/` — the original source repository, read-only: `common/TotemCounter.java`, `config/TotemCounterConfig.java`, the mixins, the fabric tree, and ukulib's `Ukutils.getTextCoords`.
-`port-work/totemcounter/` — the Horizon port (this mod): Rust source in `src/`, manifest `horizon-mod.toml`, shipped assets in `assets/`, the built `mod.wasm`, and the package `TotemCounter-1.1.0.hmod` copied to the workspace root.
+`port-work/totemcounter/` — the Horizon port (this mod): Rust source in `src/`, manifest `horizon-mod.toml`, shipped assets in `assets/`, the locale check in `tools/`, the built `mod.wasm`, and the package `TotemCounter-1.1.1.hmod` copied to the workspace root.
 `port-work/symbol-tables/*.rs` — generated SDK `host_import!` tables for the builds this package is proved against.
 `port-work/*.py` — import extraction and set-vs-set comparison for the proof above.
 
@@ -102,9 +102,11 @@ reset of #18, and the per-world counters of #39; `1.0.0` is the first release, a
 `issues` links. No behaviour changed since `0.2.0`, and nothing in the host surface changed since
 `0.1.0`, so the import proof below covers all three. `1.1.0` removes the dead `show_in_tab`
 setting (#21): no API could implement it, so the option is gone rather than left without effect;
-nothing else changed.
+nothing else changed. `1.1.1` gives each of the 12 settings the tooltip key of #34 (Horizon's
+`SettingSpec::tooltip`, shown on the setting's row in Options > Mods) and completes the three
+locales; no behaviour changed.
 
-The port is all in one file, `src/lib.rs` (1147 lines): the 11 settings, the HUD draw, the coloured XP bar, the pop-counting path, the four commands, the F10 key, the textures and languages, the `player_name_format` hook, the per-world counter maps and the two death signals.
+The port is all in one file, `src/lib.rs` (1159 lines): the 11 settings, the HUD draw, the coloured XP bar, the pop-counting path, the four commands, the F10 key, the textures and languages, the `player_name_format` hook, the per-world counter maps and the two death signals.
 
 The wasm boundary imports a whole host area once a mod reaches it through `Host`, not only the
 methods the mod calls, so one method a newer build added to an area makes the package

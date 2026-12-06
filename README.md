@@ -25,14 +25,34 @@ source this port is built from.
 
 ## Installation
 
-1. Download [`TotemCounter-1.1.0.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/1.1.0/TotemCounter-1.1.0.hmod)
-   from the [1.1.0 release](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/1.1.0).
+1. Download [`TotemCounter-1.1.1.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/1.1.1/TotemCounter-1.1.1.hmod)
+   from the [1.1.1 release](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/1.1.1).
 2. Put it into Horizon's mods folder. On Windows that is `%APPDATA%\horizon\horizon-mods\`.
 3. Start Horizon and enable **TotemCounter** in **Options → Mods**.
 4. Join a world or a server. Nothing needs to be installed on the server.
 
 The mod is client-side only (`side = "client"`). Its settings appear on its page in
 **Options → Mods**.
+
+### Test build: explained labels
+
+`dist/TotemCounter-1.1.1-labels.hmod` is a local test package, not a release. It is the same mod
+(same id, same version, same wasm) with the short explanation written into every setting's label,
+for screens that draw tooltips only for sliders. The normal package is
+`dist/TotemCounter-1.1.1.hmod`.
+
+Both files share the mod id `totemcounter`, so install only one of them:
+
+1. Quit Horizon.
+2. In `%APPDATA%\horizon\horizon-mods\`, remove the TotemCounter `.hmod` that is there.
+3. Put the other one in its place: `...-labels.hmod` to test the long labels,
+   `...-1.1.1.hmod` to return to the normal one.
+4. Start the game. The settings keep their values: same mod id and keys.
+
+The variant is built with `python3 tools/build_labels_variant.py` (profile `labels`). The script
+stages `variants/labels/lang/` and the manifest marker `label_profile = "explained"`, builds, then
+restores the normal files byte for byte; the normal package is never rebuilt. The hover tooltips
+stay registered in both packages.
 
 ## Settings
 
@@ -49,6 +69,9 @@ The mod is client-side only (`side = "client"`). Its settings appear on its page
 | `counter_enabled` | on | Append the pop count to each player's nametag. |
 | `separator` | on | Put a grey `\| ` between the name and the count. |
 | `counter_colors` | on | Colour the appended count. |
+
+Hover a setting in **Options → Mods** for a short explanation of what it changes and where to
+see it in game.
 
 Commands: `/resetcounter` clears every count, `/resetcounter <player>` clears one, `/showpops`
 lists the counts and `/showpops <player>` shows one player's count. Player arguments are profile

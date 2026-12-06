@@ -30,10 +30,9 @@ use mod_api::text::{TextContent, TextStyle};
 use mod_api::{
     ClientChatReceivedEvent, ClientHost, ClientTickPostEvent, Command, CommandEvent, DrawContext,
     Flow, GuiLayer, GuiLayerDrawEvent, GuiLayerPlacement, Hand, Hooks, Identifier, ItemKey,
-    ItemStack, KeyRegistration, LivingRef, LoopContext, PlayerNameFormatEvent, PlayerRef,
-    PlaySoundEvent, RegisterClientCommandsEvent, RegisterGuiLayersEvent,
-    RegisterRuntimeSpritesEvent, RegistrationContext, Registrar, RuntimeSprite, SettingSpec, Text,
-    TextureAtlas,
+    ItemStack, KeyRegistration, LivingRef, LoopContext, PlaySoundEvent, PlayerNameFormatEvent,
+    PlayerRef, RegisterClientCommandsEvent, RegisterGuiLayersEvent, RegisterRuntimeSpritesEvent,
+    Registrar, RegistrationContext, RuntimeSprite, SettingSpec, Text, TextureAtlas,
 };
 
 const MOD_ID: &str = "totemcounter";
@@ -309,10 +308,12 @@ fn pops_has(name: &str) -> Option<i32> {
 
 /// `pops.compute(uuid, (_, i) -> i == null ? 1 : i + 1)`.
 fn pops_bump(name: &str) {
-    pops_with(|entries| match entries.iter_mut().find(|(listed, _)| listed == name) {
-        Some((_, count)) => *count += 1,
-        None => entries.push((name.to_owned(), 1)),
-    })
+    pops_with(
+        |entries| match entries.iter_mut().find(|(listed, _)| listed == name) {
+            Some((_, count)) => *count += 1,
+            None => entries.push((name.to_owned(), 1)),
+        },
+    )
 }
 
 /// `pops.remove(uuid)`: whether a count was there to remove.
@@ -375,10 +376,7 @@ fn count_totems(host: &dyn ClientHost, player: PlayerRef, cfg: &Config) -> i32 {
     if cfg.show_pop_counter {
         // The entity's name is the profile name on a client; `player_name` is the same string
         // from the host's own player record, so the HUD keeps its count if one read misses.
-        let name = player
-            .entity()
-            .name(host)
-            .or_else(|| player.name(host));
+        let name = player.entity().name(host).or_else(|| player.name(host));
         return name.map_or(0, |name| pops_get(&name));
     }
 
@@ -658,10 +656,7 @@ fn show_pops(host: &mut dyn ClientHost) {
     for (name, count) in pops {
         let line = styled(Text::literal(name), DARK_AQUA)
             .append(Text::literal(": ").with_style(style_of(GRAY)))
-            .append(styled(
-                Text::literal(format!("-{count}")),
-                pop_color(count),
-            ));
+            .append(styled(Text::literal(format!("-{count}")), pop_color(count)));
         feedback(host, line);
     }
 }
@@ -714,8 +709,7 @@ fn reset_on_death(host: &dyn ClientHost, message: &Text) {
 /// The `death.*` translatable node of a chat line, its children included: a server's decoration
 /// or the chat type can wrap the line, so the death component is not always the root.
 fn death_line(text: &Text) -> Option<&Text> {
-    if matches!(&text.content, TextContent::Translatable { key, .. } if key.starts_with("death."))
-    {
+    if matches!(&text.content, TextContent::Translatable { key, .. } if key.starts_with("death.")) {
         return Some(text);
     }
     text.children.iter().find_map(death_line)
@@ -827,9 +821,7 @@ fn read_config(host: &dyn ClientHost) -> Config {
         y: host
             .setting_f64("y")
             .map_or(-1, |value| value.round() as i32),
-        use_default_totem: host
-            .setting_bool("use_default_totem")
-            .unwrap_or(false),
+        use_default_totem: host.setting_bool("use_default_totem").unwrap_or(false),
         display_colors: host.setting_bool("display_colors").unwrap_or(true),
         outline_thickness: host
             .setting_f64("outline_thickness")
@@ -954,15 +946,34 @@ impl Hooks for Mod {
                 "display_enabled",
                 "totemcounter.config.display.enabled",
                 true,
-            ),
-            SettingSpec::range("x", "totemcounter.config.display.x", -1.0, 4096.0, 1.0, -1.0),
-            SettingSpec::range("y", "totemcounter.config.display.y", -1.0, 2160.0, 1.0, -1.0),
+            )
+            .tooltip("totemcounter.config.display.enabled.tooltip"),
+            SettingSpec::range(
+                "x",
+                "totemcounter.config.display.x",
+                -1.0,
+                4096.0,
+                1.0,
+                -1.0,
+            )
+            .tooltip("totemcounter.config.display.x.tooltip"),
+            SettingSpec::range(
+                "y",
+                "totemcounter.config.display.y",
+                -1.0,
+                2160.0,
+                1.0,
+                -1.0,
+            )
+            .tooltip("totemcounter.config.display.y.tooltip"),
             SettingSpec::toggle(
                 "use_default_totem",
                 "totemcounter.config.display.defaultTotem",
                 false,
-            ),
-            SettingSpec::toggle("display_colors", "totemcounter.config.colors", true),
+            )
+            .tooltip("totemcounter.config.display.defaultTotem.tooltip"),
+            SettingSpec::toggle("display_colors", "totemcounter.config.colors", true)
+                .tooltip("totemcounter.config.display.colors.tooltip"),
             SettingSpec::range(
                 "outline_thickness",
                 "totemcounter.config.display.outlineThickness",
@@ -970,29 +981,32 @@ impl Hooks for Mod {
                 OUTLINE_PX_MAX as f64,
                 1.0,
                 OUTLINE_PX_DEFAULT as f64,
-            ),
+            )
+            .tooltip("totemcounter.config.display.outlineThickness.tooltip"),
             SettingSpec::toggle(
                 "colored_xp_bar",
                 "totemcounter.config.display.coloredXpBar",
                 false,
-            ),
+            )
+            .tooltip("totemcounter.config.display.coloredXpBar.tooltip"),
             SettingSpec::toggle(
                 "always_show_bar",
                 "totemcounter.config.display.alwaysShowBar",
                 false,
-            ),
+            )
+            .tooltip("totemcounter.config.display.alwaysShowBar.tooltip"),
             SettingSpec::toggle(
                 "show_pop_counter",
                 "totemcounter.config.display.showPopCounter",
                 false,
-            ),
-            SettingSpec::toggle(
-                "counter_enabled",
-                "totemcounter.config.pop.enabled",
-                true,
-            ),
-            SettingSpec::toggle("separator", "totemcounter.config.pop.separator", true),
-            SettingSpec::toggle("counter_colors", "totemcounter.config.pop.colors", true),
+            )
+            .tooltip("totemcounter.config.display.showPopCounter.tooltip"),
+            SettingSpec::toggle("counter_enabled", "totemcounter.config.pop.enabled", true)
+                .tooltip("totemcounter.config.pop.enabled.tooltip"),
+            SettingSpec::toggle("separator", "totemcounter.config.pop.separator", true)
+                .tooltip("totemcounter.config.pop.separator.tooltip"),
+            SettingSpec::toggle("counter_colors", "totemcounter.config.pop.colors", true)
+                .tooltip("totemcounter.config.pop.colors.tooltip"),
         ];
         for setting in settings {
             let _ = registrar.register_setting(setting);
@@ -1085,7 +1099,10 @@ impl Hooks for Mod {
         // pushed as the display name's children: the game's component stays as it built it.
         event.displayname.children.push(Text::literal(" "));
         if cfg.separator {
-            event.displayname.children.push(styled(Text::literal("| "), GRAY));
+            event
+                .displayname
+                .children
+                .push(styled(Text::literal("| "), GRAY));
         }
         let mut counter = Text::literal(format!("-{count}"));
         if cfg.counter_colors {
