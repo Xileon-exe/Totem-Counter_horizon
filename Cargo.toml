@@ -1,9 +1,7 @@
 [package]
 name = "mod-totemcounter"
-version = "0.1.0"
+version = "1.1.2"
 edition = "2024"
-
-[workspace]
 
 [dependencies]
 # The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command (the
@@ -13,4 +11,4 @@ horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
 
 # The SDK build this mod is made for: `cargo horizon-mod update` moves it.
 [package.metadata.horizon]
-sdk = "f1bb66f353cf67f2aa4665293fc75c8d91186fc7"
+sdk = "0a875da91dbb0fdcb7ba8c42c11341aa229af51a"
