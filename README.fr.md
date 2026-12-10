@@ -26,8 +26,10 @@ source sur lequel ce port est construit.
 
 ## Installation
 
-1. Téléchargez [`TotemCounter-1.1.2.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/1.1.2/TotemCounter-1.1.2.hmod)
-   depuis la [release 1.1.2](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/1.1.2).
+Version publiée : **1.1.2**. Installez-la depuis la page **Mods** du lanceur, ou à la main :
+
+1. Téléchargez [`totem_counter.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/v1.1.2/totem_counter.hmod)
+   depuis la [release v1.1.2](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/v1.1.2).
 2. Placez-le dans le dossier de mods d'Horizon. Sous Windows, c'est `%APPDATA%\horizon\horizon-mods\`.
 3. Lancez Horizon et activez **TotemCounter** dans **Options → Mods**.
 4. Rejoignez un monde ou un serveur. Rien n'est à installer côté serveur.
