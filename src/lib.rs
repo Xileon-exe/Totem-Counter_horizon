@@ -32,17 +32,18 @@ use logic::{Config, LINE_HEIGHT, OUTLINE_PX_DEFAULT, OUTLINE_PX_MAX, count_color
 use mod_api::text::{TextContent, TextStyle};
 use mod_api::{
     ClientChatReceivedEvent, ClientHost, ClientTickPostEvent, Command, CommandEvent, DrawContext,
-    Flow, GuiLayer, GuiLayerDrawEvent, GuiLayerPlacement, Hand, Hooks, Identifier, ItemKey,
+    Flow, GuiLayer, GuiLayerDrawEvent, GuiLayerPlacement, Hand, Hooks, ItemKey,
     KeyRegistration, LivingRef, LoopContext, PlaySoundEvent, PlayerNameFormatEvent, PlayerRef,
-    RegisterClientCommandsEvent, RegisterGuiLayersEvent, RegisterRuntimeSpritesEvent, Registrar,
-    RegistrationContext, RuntimeSprite, SettingSpec, Text, TextureAtlas,
+    RegisterClientCommandsEvent, RegisterGuiLayersEvent, Registrar, RegistrationContext,
+    SettingSpec, Text,
 };
 
 const MOD_ID: &str = "totemcounter";
 /// The reset binding's id within this mod (`KeyRegistration::id`).
 const KEY_RESET: &str = "reset";
-const SPRITE_TOTEM: &str = "totemcounter:gui/totem";
-const SPRITE_BAR: &str = "totemcounter:gui/bar";
+/// The game's own experience bar progress sprite, in its GUI atlas. The mod draws the game's
+/// bar, tinted, instead of shipping a picture of one.
+const VANILLA_XP_BAR: &str = "gui/sprites/hud/experience_bar_progress";
 /// The HUD layers this mod registers.
 const LAYER_HUD: &str = "totemcounter:hud";
 const LAYER_BAR: &str = "totemcounter:xp_bar";
@@ -59,9 +60,10 @@ const OUTLINE_BLACK: u32 = 0xFF00_0000;
 /// `ContextualBar.extractExperienceLevel`: the level number's fill.
 const LEVEL_NUMBER: u32 = 0xFF80_FF20;
 
-/// Vanilla's `gui/totem.png` replacement (16x16) and the white 182x5 bar, as in the jar.
-const TOTEM_PNG: &[u8] = include_bytes!("../assets/totemcounter/gui/totem.png");
-const BAR_PNG: &[u8] = include_bytes!("../assets/totemcounter/gui/bar.png");
+// The package ships no pictures. The totem is `minecraft:totem_of_undying`'s own item icon and
+// the bar is the game's own `hud/experience_bar_progress` sprite, both read from the player's
+// copy of the game when the HUD is drawn: the original's two PNGs were copies of Mojang's, and
+// the registry's mod policy forbids shipping those, whatever licence the original mod carries.
 
 /// The config as last read from the settings store, for the hooks that get no host.
 static CONFIG: Mutex<Config> = Mutex::new(Config::DEFAULT);
@@ -107,7 +109,8 @@ fn sync_world(host: &dyn ClientHost) {
 }
 /// Futile pop sounds heard since the last tick, by position.
 static PENDING: Mutex<Vec<[f64; 3]>> = Mutex::new(Vec::new());
-/// `TotemCounter.TOTEM`: the item icon drawn when `use_default_totem` is off.
+/// `TotemCounter.TOTEM`: the item icon drawn under the crosshair, the game's own
+/// `minecraft:totem_of_undying` icon.
 static TOTEM_ITEM: OnceLock<ItemKey> = OnceLock::new();
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -339,14 +342,10 @@ fn draw_totem_counter(host: &dyn ClientHost, draw: &mut dyn DrawContext) {
         }
     }
 
-    if cfg.use_default_totem {
-        draw.sprite(
-            SPRITE_TOTEM,
-            [0.0, 0.0, 16.0, 16.0],
-            [x as f32, y as f32, 16.0, 16.0],
-            None,
-        );
-    } else if let Some(item) = TOTEM_ITEM.get() {
+    // Both `use_default_totem` choices draw the game's own totem item icon: the texture the
+    // original shipped for the default choice was a copy of that item's texture, so the picture
+    // is the same and this package carries none. The setting keeps its name and default.
+    if let Some(item) = TOTEM_ITEM.get() {
         draw.item(*item, [x as f32, y as f32], 16.0);
     }
 
@@ -365,8 +364,8 @@ fn draw_totem_counter(host: &dyn ClientHost, draw: &mut dyn DrawContext) {
     );
 }
 
-/// `MixinExperienceBarRenderer.shouldRenderBar`: the white bar tinted with the totem colour
-/// across the experience bar's rectangle, for `colored_xp_bar` and 1..=10 totems unless
+/// `MixinExperienceBarRenderer.shouldRenderBar`: the game's own bar sprite tinted with the totem
+/// colour across the experience bar's rectangle, for `colored_xp_bar` and 1..=10 totems unless
 /// `always_show_bar`.
 fn draw_colored_bar(host: &dyn ClientHost, draw: &mut dyn DrawContext) {
     let cfg = config();
@@ -397,7 +396,7 @@ fn draw_colored_bar(host: &dyn ClientHost, draw: &mut dyn DrawContext) {
     let x = gui_w / 2.0 - XP_BAR_W / 2.0;
     let y = gui_h - XP_BAR_TOP;
     draw.sprite(
-        SPRITE_BAR,
+        VANILLA_XP_BAR,
         [0.0, 0.0, XP_BAR_W, XP_BAR_H],
         [x, y, XP_BAR_W, XP_BAR_H],
         Some(count_color(&cfg, count)),
@@ -757,22 +756,6 @@ impl Hooks for Mod {
             id: LAYER_BAR.to_owned(),
             placement: GuiLayerPlacement::Above("minecraft:contextual_info_bar".to_owned()),
         });
-    }
-
-    fn register_runtime_sprites(
-        &self,
-        _cx: &RegistrationContext,
-        event: &mut RegisterRuntimeSpritesEvent<'_>,
-    ) {
-        for (id, png) in [(SPRITE_TOTEM, TOTEM_PNG), (SPRITE_BAR, BAR_PNG)] {
-            if let Some(id) = Identifier::parse_namespaced(id) {
-                event.sprites.push(RuntimeSprite {
-                    atlas: TextureAtlas::Gui,
-                    id,
-                    png: png.to_vec(),
-                });
-            }
-        }
     }
 
     fn gui_layer_draw(&self, host: &dyn ClientHost, event: &mut GuiLayerDrawEvent<'_>) {

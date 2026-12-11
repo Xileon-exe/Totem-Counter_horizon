@@ -6,7 +6,7 @@ cannot give it; `out of scope` = a Java-only integration.
 
 Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCounter.java`,
 `config/TotemCounterConfig.java`, `mixin/*.java`, `fabric/*`), and ukulib's
-`Ukutils.getTextCoords`. SDK: `0a875da`, the Nightly of 2026-11-20 (see *Build* below).
+`Ukutils.getTextCoords`. SDK: `f1bb66f`, the Nightly of 2026-11-22 (see *Build* below).
 
 ## Display
 
@@ -19,7 +19,7 @@ Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCoun
 | 5 | `showPopCounter`: the count is the player's pop count, prefixed `-` | ported | The local player's name comes from `entity_name` on their entity, falling back to `player_name` so a missed read does not blank the HUD. |
 | 6 | Auto position: `x = width/2 - 8`, `y = height - 38 - lineHeight`, `-6` more when `experienceLevel > 0` | ported | `player_experience().level`; `lineHeight` = 9. |
 | 7 | `x`/`y` from the config, `-1` = auto | ported | Two range settings with default `-1`, `step 1`; `-1` means auto exactly as the original. |
-| 8 | `useDefaultTotem`: `gui/totem.png` instead of the item icon | ported | Runtime GUI sprite `totemcounter:gui/totem` (the jar's PNG, embedded) vs `draw.item(minecraft:totem_of_undying)`. |
+| 8 | `useDefaultTotem`: `gui/totem.png` instead of the item icon | approximated | The jar's PNG was a copy of `item/totem_of_undying.png`, a Mojang texture the registry's mod policy forbids shipping. Since 1.1.3 both values draw `draw.item(minecraft:totem_of_undying)`, the game's own icon; the setting keeps its name and default. |
 | 9 | `Ukutils.getTextCoords`: text centred on the icon, right/left when the icon is off-centre | ported | Ported including the integer division and the `|rx| >= 2` test. |
 | 10 | `getColor`/`getPopColor`/`getTotemColor`: white when colours are off, else the two ladders | ported | Exact ARGB values, `0xFFFFFFFF` when `displayColors` is off. |
 | 11 | Count drawn without a shadow, in one colour, with a black outline so it reads over the icon | approximated | The fill is flat and unshadowed — `draw.text(..., false)` — exactly as the original calls `graphics.text(font, text, x, y, colour)`, but `draw_outlined_text` first draws it in `0xFF000000` at every offset within the ring. Reason: `Ukutils.getTextCoords` centres the digits on the 16x16 icon, and that icon is the vanilla totem texture (gold wings, green gem, bright rim), so a flat digit in the ladder's own colours lands on texels of the same family — the light green `9+` on the gem, the yellow `5-6` on the gold — and the count read as part of the picture rather than as a number. The original survives this only because 1.13.0's `graphics.text` also drew a shadow, which gave the digits a dark edge; dropping it (it put a copy one pixel down and right, which read as the number being off its icon) removed that edge. The outline is the smallest change that keeps the digits flat, as the banner shows them, and still separates them from the texture; a dark plate behind the count was rejected because it would cover the icon. The counter's ring fills the diagonals as well as the four edges: an edge-only outline leaves the diagonal corners of each glyph edge open, and the icon's own texels show through there (a bright green one on the gem, a gold one on the wings), so a light green or yellow count kept a dotted halo of the colour it was meant to be separated from. Checked on the mod's own `totem.png` with the digits at `getTextCoords`' offsets: the edge-only ring left 7 digit pixels with an unoutlined diagonal, the full ring leaves 0. The ring's width is `outline_thickness`, in whole GUI pixels: 0 (none) to 3, default 1, the one-pixel ring 0.2.0 shipped. GUI text sits on a whole-pixel grid and `GuiDraw::Text` has no outline of its own, so a width in pixels is the only unit that maps to what is drawn; every offset within the width is filled, so a wider ring stays solid, at `(2n+1)²−1` extra text passes per number (8 at 1 px, 48 at 3 px). |
@@ -73,7 +73,7 @@ Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCoun
 
 | # | Behaviour | Status | Notes |
 |---|---|---|---|
-| 32 | `gui/totem.png` (16x16), `gui/bar.png` (182x5) | ported | Shipped in `assets/totemcounter/gui/`, embedded with `include_bytes!` and registered through `register_runtime_sprites` (a texture inside the `.hmod` is not picked up by the GUI atlas otherwise). |
+| 32 | `gui/totem.png` (16x16), `gui/bar.png` (182x5) | not shipped | Both were copies of Mojang's textures (the totem identical to `item/totem_of_undying.png`, the bar a desaturated `gui/sprites/hud/experience_bar_progress.png`). Removed in 1.1.3: the totem is `draw.item(minecraft:totem_of_undying)`, the bar `draw.sprite("gui/sprites/hud/experience_bar_progress", …, tint)`, both read from the player's copy of the game when the HUD is drawn. |
 | 33 | `icon.png` | ported | Shipped at the package root. |
 | 34 | `en_us`, `fr_fr`, `de_de` | ported | All original keys kept except `totemcounter.config.tab` (#21, removed with its setting); the `§b` colour codes are applied as styles instead, and the port's own setting labels (the eleven, plus `outlineThickness`) were added to the three files. Every setting also carries a tooltip key (`<label>.tooltip`, with `display.colors` and `pop.colors` for the two settings that share the `Colors` label), in all three files. `totemcounter.experimental` is now in all three rather than `de_de` alone, so the locales hold the same key set. `tools/check_locales.py` fails when a locale is missing a key, has an extra one, leaves a value empty, or when `src/lib.rs` uses a `totemcounter.*` key that `en_us.json` does not define. |
 | 35 | `fabric.mod.json` entrypoints, `totemcounter*.mixins.json` | out of scope | Loader metadata; `horizon-mod.toml` is the only manifest here. |
@@ -93,7 +93,10 @@ Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCoun
 
 ## Build
 
-Pinned to `0a875da` (Nightly 2026-11-20).
+Pinned to `f1bb66f` (Nightly 2026-11-22), the newest build with a signed mod SDK. Build
+`11cd443` (2026-12-06) has no `sdk-11cd443…` release on `horizon-rust/horizon`, so
+`cargo horizon-mod` answers `has no signed SDK` for it; the pin stays on `f1bb66f` until that
+release exists.
 
 Package versions: `0.1.0` was the first build; `0.2.0` added the digit outline of #11 with its
 `outline_thickness` setting (whole pixels, 0–3, default 1, a stored percentage converted), the death
@@ -105,7 +108,9 @@ setting (#21): no API could implement it, so the option is gone rather than left
 nothing else changed. `1.1.1` gives each of the 12 settings the tooltip key of #34 (Horizon's
 `SettingSpec::tooltip`, shown on the setting's row in Options > Mods) and completes the three
 locales; no behaviour changed. `1.1.2` moves the host-free decisions into `src/logic.rs` and adds
-49 unit tests; no setting, text or hook signature changed.
+49 unit tests; no setting, text or hook signature changed. `1.1.3` rebuilds for `f1bb66f` and
+removes the two pictures copied from Minecraft (#8, #32); the settings and the behaviour are
+otherwise unchanged.
 
 The port's hooks and host calls live in `src/lib.rs`; the host-free counting, display and reset
 decisions live in `src/logic.rs`, with their tests in `src/logic/tests.rs`.

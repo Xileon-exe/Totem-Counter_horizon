@@ -25,10 +25,10 @@ source this port is built from.
 
 ## Installation
 
-Published version: **1.1.2**. Install it from the launcher's **Mods** page, or by hand:
+Published version: **1.1.3**. Install it from the launcher's **Mods** page, or by hand:
 
-1. Download [`totem_counter.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/v1.1.2/totem_counter.hmod)
-   from the [v1.1.2 release](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/v1.1.2).
+1. Download [`totem_counter.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/v1.1.3/totem_counter.hmod)
+   from the [v1.1.3 release](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/v1.1.3).
 2. Put it into Horizon's mods folder. On Windows that is `%APPDATA%\horizon\horizon-mods\`.
 3. Start Horizon and enable **TotemCounter** in **Options → Mods**.
 4. Join a world or a server. Nothing needs to be installed on the server.
@@ -38,17 +38,17 @@ The mod is client-side only (`side = "client"`). Its settings appear on its page
 
 ### Test build: explained labels
 
-`dist/TotemCounter-1.1.2-labels.hmod` is a local test package, not a release. It is the same mod
+`dist/TotemCounter-1.1.3-labels.hmod` is a local test package, not a release. It is the same mod
 (same id, same version, same wasm) with the short explanation written into every setting's label,
 for screens that draw tooltips only for sliders. The normal package is
-`dist/TotemCounter-1.1.2.hmod`.
+`dist/TotemCounter-1.1.3.hmod`.
 
 Both files share the mod id `totemcounter`, so install only one of them:
 
 1. Quit Horizon.
 2. In `%APPDATA%\horizon\horizon-mods\`, remove the TotemCounter `.hmod` that is there.
 3. Put the other one in its place: `...-labels.hmod` to test the long labels,
-   `...-1.1.2.hmod` to return to the normal one.
+   `...-1.1.3.hmod` to return to the normal one.
 4. Start the game. The settings keep their values: same mod id and keys.
 
 The variant is built with `python3 tools/build_labels_variant.py` (profile `labels`). The script
@@ -62,7 +62,7 @@ stay registered in both packages.
 | --- | --- | --- |
 | `display_enabled` | on | Draw the totem icon and count under the crosshair. |
 | `x`, `y` | `-1`, `-1` | Position of the counter; `-1` on either axis means automatic (centred above the hotbar). |
-| `use_default_totem` | off | Use the mod's totem texture instead of the `minecraft:totem_of_undying` item icon. |
+| `use_default_totem` | off | Kept as it was. Both values draw the game's own `minecraft:totem_of_undying` icon: the package carries no totem picture since 1.1.3. |
 | `display_colors` | on | Colour the count with the totem and pop colour ladders. |
 | `outline_thickness` | `1` | Width in GUI pixels of the black outline around the digits, `0`–`3`. Port-only: it replaces the shadow the original got from the game's text renderer. |
 | `colored_xp_bar` | off | Draw the experience bar as a flat bar tinted with the count's colour. |
@@ -109,6 +109,18 @@ cargo horizon-mod check
 The tests need the API crates the SDK installs under the gitignored `.horizon/`, which is why a
 bare GitHub runner cannot run them. `cargo test --lib` covers the host-free rules in
 `src/logic.rs`: counting, display and reset decisions.
+
+## Changelog
+
+### 1.1.3
+
+- Rebuilt for Horizon Nightly 2026-12-06, SDK `11cd443`.
+- The two pictures copied from Minecraft are out of the package. The totem is the game's own
+  `minecraft:totem_of_undying` icon and the coloured bar is the game's own
+  `hud/experience_bar_progress` sprite, both drawn from your copy of the game. The settings and
+  the behaviour are otherwise the same.
+
+Older versions are on the [releases page](https://github.com/Xileon-exe/TotemCounter_horizon/releases).
 
 ## Licence
 

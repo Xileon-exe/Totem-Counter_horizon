@@ -9,10 +9,15 @@ This Horizon mod is a port of **TotemCounter** by uku (uku3lig).
 
 Reused from the original, under the MIT licence:
 
-- `assets/totemcounter/gui/totem.png`, `assets/totemcounter/gui/bar.png`,
-  `assets/totemcounter/icon.png` — the original's textures.
 - `assets/totemcounter/lang/*.json` — the original's translations, with the colour codes (`§b`)
   replaced by styles applied in code (Horizon's components carry colour as a field).
+- `icon.png` — the mod's icon, at the package root.
+
+The two pictures the original shipped for Minecraft's totem and experience bar
+(`gui/totem.png`, `gui/bar.png`) were copies of Mojang's textures. Since 1.1.3 the package
+carries neither: the totem is the game's own `minecraft:totem_of_undying` item icon and the
+bar is the game's own `hud/experience_bar_progress` sprite, both read from the player's copy
+of the game when the HUD is drawn.
 - The behaviour itself: `TotemCounter.java`, `TotemCounterConfig.java`, the mixins,
   `TotemCounterFabric.java`, and ukulib's `Ukutils.getTextCoords` — constants, colour tables,
   thresholds, layout maths and message strings are ported line for line.

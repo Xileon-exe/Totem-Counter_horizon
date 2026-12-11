@@ -26,10 +26,10 @@ source sur lequel ce port est construit.
 
 ## Installation
 
-Version publiée : **1.1.2**. Installez-la depuis la page **Mods** du lanceur, ou à la main :
+Version publiée : **1.1.3**. Installez-la depuis la page **Mods** du lanceur, ou à la main :
 
-1. Téléchargez [`totem_counter.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/v1.1.2/totem_counter.hmod)
-   depuis la [release v1.1.2](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/v1.1.2).
+1. Téléchargez [`totem_counter.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/v1.1.3/totem_counter.hmod)
+   depuis la [release v1.1.3](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/v1.1.3).
 2. Placez-le dans le dossier de mods d'Horizon. Sous Windows, c'est `%APPDATA%\horizon\horizon-mods\`.
 3. Lancez Horizon et activez **TotemCounter** dans **Options → Mods**.
 4. Rejoignez un monde ou un serveur. Rien n'est à installer côté serveur.
@@ -39,17 +39,17 @@ Le mod est uniquement côté client (`side = "client"`). Ses réglages apparaiss
 
 ### Build de test : libellés expliqués
 
-`dist/TotemCounter-1.1.2-labels.hmod` est un paquet de test local, pas une release. C'est le même
+`dist/TotemCounter-1.1.3-labels.hmod` est un paquet de test local, pas une release. C'est le même
 mod (même identifiant, même version, même wasm) avec l'explication courte écrite dans le libellé
 de chaque réglage, pour les écrans qui ne dessinent d'infobulle que pour les curseurs. Le paquet
-normal est `dist/TotemCounter-1.1.2.hmod`.
+normal est `dist/TotemCounter-1.1.3.hmod`.
 
 Les deux partagent l'identifiant `totemcounter` : n'en installez qu'un.
 
 1. Quittez Horizon.
 2. Dans `%APPDATA%\horizon\horizon-mods\`, retirez le `.hmod` TotemCounter présent.
 3. Mettez l'autre à sa place : `...-labels.hmod` pour tester les libellés longs,
-   `...-1.1.2.hmod` pour revenir au normal.
+   `...-1.1.3.hmod` pour revenir au normal.
 4. Lancez le jeu. Les réglages gardent leurs valeurs : même identifiant et mêmes clés.
 
 La variante se construit avec `python3 tools/build_labels_variant.py` (profil `labels`). Le script
@@ -63,7 +63,7 @@ Les infobulles restent enregistrées dans les deux paquets.
 | --- | --- | --- |
 | `display_enabled` | activé | Dessine l'icône de totem et le compte sous le réticule. |
 | `x`, `y` | `-1`, `-1` | Position du compteur ; `-1` sur un axe signifie automatique (centré au-dessus de la barre rapide). |
-| `use_default_totem` | désactivé | Utilise la texture de totem du mod au lieu de l'icône d'objet `minecraft:totem_of_undying`. |
+| `use_default_totem` | désactivé | Conservé tel quel. Les deux valeurs dessinent l'icône d'objet `minecraft:totem_of_undying` du jeu : le paquet ne contient plus d'image de totem depuis 1.1.3. |
 | `display_colors` | activé | Colore le compte avec les échelles de couleurs des totems et des pops. |
 | `outline_thickness` | `1` | Largeur en pixels GUI du contour noir autour des chiffres, `0`–`3`. Spécifique au port : il remplace l'ombre que le moteur de texte donnait à l'original. |
 | `colored_xp_bar` | désactivé | Dessine la barre d'expérience comme une barre plate teintée de la couleur du compte. |
@@ -110,6 +110,18 @@ cargo horizon-mod check
 Les tests ont besoin des crates d'API que le SDK installe dans `.horizon/` (ignoré par Git),
 d'où l'impossibilité de les lancer sur un runner GitHub nu. `cargo test --lib` couvre les règles
 sans hôte de `src/logic.rs` : comptage, affichage et réinitialisation.
+
+## Journal des versions
+
+### 1.1.3
+
+- Reconstruit pour Horizon Nightly 2026-12-06, SDK `11cd443`.
+- Les deux images copiées de Minecraft quittent le paquet. Le totem est l'icône d'objet
+  `minecraft:totem_of_undying` du jeu et la barre colorée est le sprite
+  `hud/experience_bar_progress` du jeu, tous deux dessinés depuis votre copie du jeu. Les
+  réglages et le comportement sont identiques pour le reste.
+
+Les versions précédentes sont sur la [page des releases](https://github.com/Xileon-exe/TotemCounter_horizon/releases).
 
 ## Licence
 
