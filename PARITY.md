@@ -6,7 +6,7 @@ cannot give it; `out of scope` = a Java-only integration.
 
 Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCounter.java`,
 `config/TotemCounterConfig.java`, `mixin/*.java`, `fabric/*`), and ukulib's
-`Ukutils.getTextCoords`. SDK: `f1bb66f`, the Nightly of 2026-11-22 (see *Build* below).
+`Ukutils.getTextCoords`. SDK: `11cd443`, the Nightly of 2026-12-06 (see *Build* below).
 
 ## Display
 
@@ -93,10 +93,9 @@ Source read: the original's repository at `1.13.0+mc26.2` (`common/…/TotemCoun
 
 ## Build
 
-Pinned to `f1bb66f` (Nightly 2026-11-22), the newest build with a signed mod SDK. Build
-`11cd443` (2026-12-06) has no `sdk-11cd443…` release on `horizon-rust/horizon`, so
-`cargo horizon-mod` answers `has no signed SDK` for it; the pin stays on `f1bb66f` until that
-release exists.
+Pinned to `11cd443` (Nightly 2026-12-06). Its SDK is published on
+`https://dl.playhorizon.dev/sdk-11cd4438f756aa5ed1fb90802dfde0cf7a9e38be/` (the releases on
+GitHub do not carry it), so the SDK is fetched with `HORIZON_SDK_BASE=https://dl.playhorizon.dev`.
 
 Package versions: `0.1.0` was the first build; `0.2.0` added the digit outline of #11 with its
 `outline_thickness` setting (whole pixels, 0–3, default 1, a stored percentage converted), the death
@@ -108,7 +107,7 @@ setting (#21): no API could implement it, so the option is gone rather than left
 nothing else changed. `1.1.1` gives each of the 12 settings the tooltip key of #34 (Horizon's
 `SettingSpec::tooltip`, shown on the setting's row in Options > Mods) and completes the three
 locales; no behaviour changed. `1.1.2` moves the host-free decisions into `src/logic.rs` and adds
-49 unit tests; no setting, text or hook signature changed. `1.1.3` rebuilds for `f1bb66f` and
+49 unit tests; no setting, text or hook signature changed. `1.1.3` rebuilds for `11cd443` and
 removes the two pictures copied from Minecraft (#8, #32); the settings and the behaviour are
 otherwise unchanged.
 
@@ -117,38 +116,25 @@ decisions live in `src/logic.rs`, with their tests in `src/logic/tests.rs`.
 
 The wasm boundary imports a whole host area once a mod reaches it through `Host`, not only the
 methods the mod calls, so one method a newer build added to an area makes the package
-unloadable on an older game. Measured surface, per build, of the package built here: 1450
-imported host symbols, all present in every build from 2026-11-20 on.
+unloadable on a build that lacks it. Measured surface of the package built here: 1628 imported
+host symbols, every one of them exported by `11cd443`.
 
 | build | exports | missing from package |
 | --- | --- | --- |
-| `0a875da` (2026-11-20, made for) | 1450 | 0 |
-| `2b77287` (2026-11-22) | 1480 | 0 |
-| `f1bb66f` (latest nightly) | 1490 | 0 |
+| `11cd443` (2026-12-06, made for) | 1628 | 0 |
 
-The tables are strictly nested (`1450 ⊂ 1480 ⊂ 1490`) with no entry removed or re-hashed
-between 2026-11-20 and the latest nightly, so the package loads on any of them.
+The `uses.json` items are what `cargo horizon-mod fits` proves against other builds; the import
+table is what decides whether the game loads the package at all.
 
-How this is checked: `cargo horizon-mod fits` only proves the `uses.json` items (244 entries,
-same hash), not the import table, so the imports are read out of the built `mod.wasm` import
-section (`../wasm_imports.py` → `Owner::name#hash` strings) and diffed set against set with
-the SDK's generated `host_import!` table for each build
+How this is checked: the imports are read out of the built `mod.wasm` import section
+(`../wasm_imports.py` → `Owner::name#hash` strings) and diffed set against set with the SDK's
+generated `host_import!` table
 (`.horizon/sdk/api/crates/horizon-mod-api/generated/wire_guest_generated.rs`, one row per host
-call the game exposes) — `/port-work/compare_symbols.py`.
+call the game exposes) — `/port-work/compare_symbols.py`. Against the `11cd443` table it ends
+`exports 1628 OK` and exits 0.
 
-`cargo horizon-mod fits target/horizon-mod/totemcounter.hmod --build 2b77287 --build f1bb66f`
-reports `fits` for both.
+`cargo horizon-mod fits target/horizon-mod/totemcounter.hmod --build
+11cd4438f756aa5ed1fb90802dfde0cf7a9e38be` prints `11cd443  made for` and exits 0.
 
-Earlier packages were built at `f037744` (2026-11-21) and the game refused them with `Not
-loaded: calls \`Host::entity_is_valid\`, which this game no longer has`. That build's surface
-carries `EntitiesHost::entity_is_valid` (added for 2026-11-22); against the 2026-11-20 game that
-pin left 16 imports unsatisfied (also `ClientHost::replay_open`, `Profiles::resolve_id`,
-`BackendMut::entity_visible_to`). The current pin leaves none: `grep -c entity_is_valid
-mod.wasm` → 0.
-
-Excluded: `dd67b76` (2026-11-18). It is a different ABI — 192 imports, a single generic
-`host`/`host_reply` pair instead of one import per host symbol — so a package cannot cover it
-and the 2026-11-20+ builds at once.
-
-Proof range: the game builds of 2026-11-20 through the latest nightly (`f1bb66f`). Older builds
-are not covered.
+Proof range: the game build `11cd443` (Nightly 2026-12-06) only. Older builds are not covered by
+this package.

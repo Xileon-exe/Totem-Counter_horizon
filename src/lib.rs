@@ -32,8 +32,8 @@ use logic::{Config, LINE_HEIGHT, OUTLINE_PX_DEFAULT, OUTLINE_PX_MAX, count_color
 use mod_api::text::{TextContent, TextStyle};
 use mod_api::{
     ClientChatReceivedEvent, ClientHost, ClientTickPostEvent, Command, CommandEvent, DrawContext,
-    Flow, GuiLayer, GuiLayerDrawEvent, GuiLayerPlacement, Hand, Hooks, ItemKey,
-    KeyRegistration, LivingRef, LoopContext, PlaySoundEvent, PlayerNameFormatEvent, PlayerRef,
+    Flow, GuiLayer, GuiLayerDrawEvent, GuiLayerPlacement, Hand, Hooks, ItemKey, KeyRegistration,
+    LivingRef, LoopContext, PlaySoundEvent, PlayerNameFormatEvent, PlayerRef,
     RegisterClientCommandsEvent, RegisterGuiLayersEvent, Registrar, RegistrationContext,
     SettingSpec, Text,
 };
