@@ -25,7 +25,7 @@ source this port is built from.
 
 ## Installation
 
-Published version: **1.1.3**. Install it from the launcher's **Mods** page, or by hand:
+Published version: **1.1.3** (1.1.4 adds the languages and is not released yet). Install it from the launcher's **Mods** page, or by hand:
 
 1. Download [`totem_counter.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/v1.1.3/totem_counter.hmod)
    from the [v1.1.3 release](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/v1.1.3).
@@ -111,6 +111,14 @@ bare GitHub runner cannot run them. `cargo test --lib` covers the host-free rule
 `src/logic.rs`: counting, display and reset decisions.
 
 ## Changelog
+
+### 1.1.4
+
+- The mod now speaks all 17 languages Horizon ships: `en_us`, `en_gb`, `en_ud`, `de_de`, `es_es`,
+  `es_mx`, `es_ar`, `fr_fr`, `it_it`, `ja_jp`, `ko_kr`, `pt_br`, `ru_ru`, `tr_tr`, `uk_ua`, `zh_cn`
+  and `zh_tw`. Each file carries the same 38 keys, tooltip keys included; `en_ud` is the upside-down
+  English the game uses. Nothing else changed.
+- Not released yet: this build is being checked in game first.
 
 ### 1.1.3
 

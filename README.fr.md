@@ -26,7 +26,7 @@ source sur lequel ce port est construit.
 
 ## Installation
 
-Version publiée : **1.1.3**. Installez-la depuis la page **Mods** du lanceur, ou à la main :
+Version publiée : **1.1.3** (la 1.1.4 ajoute les langues et n'est pas encore publiée). Installez-la depuis la page **Mods** du lanceur, ou à la main :
 
 1. Téléchargez [`totem_counter.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/v1.1.3/totem_counter.hmod)
    depuis la [release v1.1.3](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/v1.1.3).
@@ -112,6 +112,14 @@ d'où l'impossibilité de les lancer sur un runner GitHub nu. `cargo test --lib`
 sans hôte de `src/logic.rs` : comptage, affichage et réinitialisation.
 
 ## Journal des versions
+
+### 1.1.4
+
+- Le mod parle maintenant les 17 langues fournies par Horizon : `en_us`, `en_gb`, `en_ud`, `de_de`,
+  `es_es`, `es_mx`, `es_ar`, `fr_fr`, `it_it`, `ja_jp`, `ko_kr`, `pt_br`, `ru_ru`, `tr_tr`, `uk_ua`,
+  `zh_cn` et `zh_tw`. Chaque fichier porte les mêmes 38 clés, infobulles comprises ; `en_ud` est
+  l'anglais à l'envers utilisé par le jeu. Rien d'autre ne change.
+- Pas encore publiée : ce build est d'abord vérifié en jeu.
 
 ### 1.1.3
 
