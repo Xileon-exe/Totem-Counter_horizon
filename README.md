@@ -1,136 +1,114 @@
-**English** | [Français](README.fr.md)
+<div align="center">
 
-# TotemCounter for Horizon
+<img src="icon.png" width="96" alt="TotemCounter icon">
 
-A port of [uku's TotemCounter](https://github.com/uku3lig/totemcounter) to **Horizon**, as a
-client-side WebAssembly mod. It shows how many totems each player has popped, appended to their
-nametag, and how many totems you are carrying under the crosshair.
+# TotemCounter
 
-Pop counting is client-side, as in the original: the mod listens for the totem sound each popping
-player plays, so it works on any server, modded or not, with nothing installed server-side. The
-counters are kept per world and cleared when a player dies or a round-end line appears in chat.
+[![Horizon](https://img.shields.io/badge/Horizon-26.3-2cc4d6?style=flat-square)](https://github.com/horizon-rust/horizon)
+[![Minecraft](https://img.shields.io/badge/Minecraft-Java%2026.3-62b47a?style=flat-square)](https://www.minecraft.net)
+[![Nightly](https://img.shields.io/badge/nightly-2026--12--13%207ec3f5b-8957e5?style=flat-square)](#install)
+[![Version](https://img.shields.io/badge/version-1.1.5-2cc4d6?style=flat-square)](https://github.com/Xileon-exe/Totem-Counter_horizon/releases)
+[![Licence](https://img.shields.io/badge/licence-MIT-blue?style=flat-square)](LICENSE)
 
-This is an independent port, not the original mod. The original is a Fabric mod for Minecraft Java;
-this package is a `.hmod` for Horizon's mod loader.
+**Counts the totems each player has popped on their name tag, and shows the totems you carry.**
+[What it is](#what-it-is) | [What it does](#what-it-does) | [Why this port](#why-this-port) | [Install](#install) | [Settings](#settings) | [Development](#development) | [Contributors](#contributors) | [Credits](#credits) | [Licence](#licence)
 
-## Credits
+</div>
 
-- Original mod: **TotemCounter** by **uku** ([uku3lig](https://github.com/uku3lig)) —
-  <https://github.com/uku3lig/totemcounter>, MIT licensed.
-- Horizon port: **Xileon-exe**, MIT licensed.
+## What it is
 
-The original's MIT licence and notice are kept in [`LICENSE`](LICENSE) and
-[`NOTICE.md`](NOTICE.md), and ship inside the `.hmod`. Thanks to uku for the mod and for the
-source this port is built from.
+TotemCounter is a client mod for Horizon, the Minecraft: Java Edition 26.3 client written in Rust. It answers a PvP question the game does not: how many Totems of Undying has this player already used? It counts the pop of every player near you from the sound the game already plays, appends the count to their name tag, and draws the totems in your own inventory under the crosshair. Nothing is needed on the server.
 
-## Installation
+## What it does
 
-Published version: **1.1.3** (1.1.4 adds the languages and is not released yet). Install it from the launcher's **Mods** page, or by hand:
+### On the name tags
 
-1. Download [`totem_counter.hmod`](https://github.com/Xileon-exe/TotemCounter_horizon/releases/download/v1.1.3/totem_counter.hmod)
-   from the [v1.1.3 release](https://github.com/Xileon-exe/TotemCounter_horizon/releases/tag/v1.1.3).
-2. Put it into Horizon's mods folder. On Windows that is `%APPDATA%\horizon\horizon-mods\`.
-3. Start Horizon and enable **TotemCounter** in **Options → Mods**.
-4. Join a world or a server. Nothing needs to be installed on the server.
+Each player's name tag gains a pop count, for example `Alice | -3`. The count is kept per world, and cleared for a player when they die or when a round-end line appears in chat. A grey `|` separates the name from the count unless you turn the separator off, and the count is coloured by its size unless colours are off.
 
-The mod is client-side only (`side = "client"`). Its settings appear on its page in
-**Options → Mods**.
+### Under the crosshair
 
-### Test build: explained labels
+The totems you carry are drawn above the hotbar, with the original's colour ladder: red at 1-2, then orange, yellow, green and light green from 9. The number can have a black outline so it stays readable over the totem's gold and green. An option shows your own pops as `-N` instead of the carried count.
 
-`dist/TotemCounter-1.1.3-labels.hmod` is a local test package, not a release. It is the same mod
-(same id, same version, same wasm) with the short explanation written into every setting's label,
-for screens that draw tooltips only for sliders. The normal package is
-`dist/TotemCounter-1.1.3.hmod`.
+### The coloured experience bar
 
-Both files share the mod id `totemcounter`, so install only one of them:
+The experience bar can be drawn as a flat bar tinted by your totem count, shown for 1 to 10 totems and, with `Always Show Colored Bar`, above 10. It is never drawn in creative or spectator mode.
 
-1. Quit Horizon.
-2. In `%APPDATA%\horizon\horizon-mods\`, remove the TotemCounter `.hmod` that is there.
-3. Put the other one in its place: `...-labels.hmod` to test the long labels,
-   `...-1.1.3.hmod` to return to the normal one.
-4. Start the game. The settings keep their values: same mod id and keys.
+### The commands and the reset key
 
-The variant is built with `python3 tools/build_labels_variant.py` (profile `labels`). The script
-stages `variants/labels/lang/` and the manifest marker `label_profile = "explained"`, builds, then
-restores the normal files byte for byte; the normal package is never rebuilt. The hover tooltips
-stay registered in both packages.
+`/resetcounter` clears every count, `/showpops` prints the counts and `/showpops <player>` prints one player's count. F10 resets the counter too, as a normal rebindable key in Options → Controls.
+
+## Why this port
+
+- **No server half.** The original counts from the totem sound a player plays on your client, and this port does the same: it reads the sound events the engine already delivers, so it works on any server without installing anything there. The game itself says the count is client-side; the mod's own chat notice repeats it.
+- **Name tags are the engine's own.** The suffix is added where the engine builds the name tag, so it moves with the tag, follows your name-tag settings and disappears with the tag.
+- **The original's numbers, kept.** The colour ladders, the 1-10 window of the tinted bar, the outline limit of 0-3 pixels and the default positions are the original's, not new ones.
+- **One decision per frame, no reads in the drawing path.** The mod reads the effects, the inventory and the settings outside the draw calls, so a slow frame does not turn into a missing number.
+- **17 language files.** Every setting label and tooltip reads in the player's language.
+- **Tested.** 49 unit tests cover the colour ladders, the count maths, the suffix text and the layout; they need no game.
+
+## Install
+
+1. Download `totemcounter.hmod` from the [releases page](https://github.com/Xileon-exe/Totem-Counter_horizon/releases).
+2. Put it in `%APPDATA%\horizon\horizon-mods\`.
+3. Enable **TotemCounter** in **Options → Mods** if it is not already on.
+4. Press **Play**.
+
+The package is compiled against the pinned Nightly, Horizon build `7ec3f5b` (Nightly 2026-12-13). A package built for another build is refused at load time: install the version that names the build you play.
 
 ## Settings
 
+Open **Options → Mods → TotemCounter** in game. The settings screen is in the mod's own list, and the same values are in `config/totemcounter-client.toml`.
+
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `display_enabled` | on | Draw the totem icon and count under the crosshair. |
-| `x`, `y` | `-1`, `-1` | Position of the counter; `-1` on either axis means automatic (centred above the hotbar). |
-| `use_default_totem` | off | Kept as it was. Both values draw the game's own `minecraft:totem_of_undying` icon: the package carries no totem picture since 1.1.3. |
-| `display_colors` | on | Colour the count with the totem and pop colour ladders. |
-| `outline_thickness` | `1` | Width in GUI pixels of the black outline around the digits, `0`–`3`. Port-only: it replaces the shadow the original got from the game's text renderer. |
-| `colored_xp_bar` | off | Draw the experience bar as a flat bar tinted with the count's colour. |
-| `always_show_bar` | off | Keep the coloured bar visible above ten totems. |
-| `show_pop_counter` | off | Show your own pop count under the crosshair instead of the totems you carry. |
-| `counter_enabled` | on | Append the pop count to each player's nametag. |
-| `separator` | on | Put a grey `\| ` between the name and the count. |
-| `counter_colors` | on | Colour the appended count. |
+| Enabled (display) | On | Draws the totem icon and count above the hotbar. Off hides that icon and number; the name-tag counter and the coloured bar keep working. |
+| X position | `-1` | Horizontal position in GUI pixels from the left edge. `-1` on X or Y puts the icon back in its default spot. |
+| Y position | `-1` | Vertical position in GUI pixels from the top edge. `-1` on X or Y puts the icon back in its default spot. |
+| Default Totem Icon | Off | Draws the mod's own totem picture instead of the real item icon, for resource packs that redraw the item. |
+| Colors (display) | On | Colours the number and the tinted bar by the count. Off draws white. |
+| Outline Thickness (px) | `1` | Black outline around the number, 0 to 3 pixels. `0` leaves it bare. |
+| Colored XP Bar | Off | Draws the experience bar as a flat bar tinted by your totem count, for 1 to 10 totems. |
+| Always Show Colored Bar | Off | Keeps the tinted bar visible above 10 totems. Does nothing while Colored XP Bar is off. |
+| Show Own Pops | Off | Shows your own pops as `-N` instead of the totems you carry. |
+| Enabled (pop counter) | On | Appends each player's pop count to their name tag. Off hides the suffix; pops are still recorded. |
+| Separator | On | Puts a grey `|` between the name and the count. Off leaves just the number. |
+| Colors (pop counter) | On | Colours the `-N` count by its size. Off leaves it white. |
 
-Hover a setting in **Options → Mods** for a short explanation of what it changes and where to
-see it in game.
-
-Commands: `/resetcounter` clears every count, `/resetcounter <player>` clears one, `/showpops`
-lists the counts and `/showpops <player>` shows one player's count. Player arguments are profile
-names, not selectors. **F10** resets the counter, as in the original.
-
-## What Horizon cannot do
-
-These are the points where the port differs from the original because the platform has no
-counterpart. The full behaviour-by-behaviour ledger is in [`PARITY.md`](PARITY.md).
-
-| Original feature | Status here | Why |
-| --- | --- | --- |
-| Counter inside the player list (`showInTab`) | **Not available**; the setting was removed in 1.1.0 | No API changes the name the tab overlay draws: the client's tab list is read-only, the name-format hook is server-side (and would not see this client's counts), and the `tab_list` HUD layer exposes no row geometry to draw over. |
-| Counter on nametags drawn as text displays | **Blocked** | The client can neither read nor change a text display's render state or text; a server that renders nametags as text displays therefore shows no counter. |
-| Reset toast | **Approximated** | No API creates a toast, so the reset confirmation is a chat line. |
-| `/resetcounter <player>` and `/showpops <player>` | **Approximated** | Client commands resolve no selectors, so the argument is a profile name with no tab completion. |
-| Counters cleared on death | **Approximated** | A client is not sent other players' health; the port uses the local player's health and the `death.*` chat lines. |
-| Pop attribution | **Approximated** | Horizon has no client entity-event hook, so a pop is attributed by the totem sound to the nearest player within three blocks. Two players popping in the same spot in one tick can swap. |
-| Coloured experience bar | **Approximated** | The tint covers the vanilla bar instead of replacing its background blit, and the level number is redrawn over it. |
-| ukulib's two-tab config screen and position picker | **Out of scope** | Java-only screen APIs; Horizon draws the settings on the mod's page and `x`/`y` are range settings. |
+The reset key is **F10** by default and can be changed in **Options → Controls** under the mod's own category.
 
 ## Development
 
-CI runs the locale parity check and `rustfmt --check` on every push and pull request. The
-Horizon SDK is not installed on the runner, so `cargo horizon-mod check` and the unit tests are
-not part of CI; run them locally before a release:
-
 ```sh
-cargo test --lib
-cargo horizon-mod check
+cargo horizon-mod build --wasm
 ```
 
-The tests need the API crates the SDK installs under the gitignored `.horizon/`, which is why a
-bare GitHub runner cannot run them. `cargo test --lib` covers the host-free rules in
-`src/logic.rs`: counting, display and reset decisions.
+This writes `target/horizon-mod/totemcounter.hmod`. `cargo horizon-mod check` builds it for the host and for `wasm32` and reports what it uses of the API. `cargo test` runs the 49 unit tests; they need no game and no host.
 
-## Changelog
+The build is pinned to Horizon `7ec3f5b`. To follow a newer Nightly, update the SDK pin in `Cargo.toml` (`[package.metadata.horizon]`) and the `sha512` in `horizon-mod.toml` after the rebuild, then run `cargo horizon-mod check` again.
 
-### 1.1.4
+### Project layout
 
-- The mod now speaks all 17 languages Horizon ships: `en_us`, `en_gb`, `en_ud`, `de_de`, `es_es`,
-  `es_mx`, `es_ar`, `fr_fr`, `it_it`, `ja_jp`, `ko_kr`, `pt_br`, `ru_ru`, `tr_tr`, `uk_ua`, `zh_cn`
-  and `zh_tw`. Each file carries the same 38 keys, tooltip keys included; `en_ud` is the upside-down
-  English the game uses. Nothing else changed.
-- Not released yet: this build is being checked in game first.
+```text
+src/lib.rs    the hooks: name tags, the HUD layer, the commands and the settings
+src/logic.rs  pure rules: colour ladders, count text, positions, the tinted bar
+assets/totemcounter/lang/  settings translations (17 files)
+horizon-mod.toml           mod manifest and the package pin
+Cargo.toml                 Rust crate and pinned SDK build
+```
 
-### 1.1.3
+## Contributors
 
-- Rebuilt for Horizon Nightly 2026-12-06, SDK `11cd443`.
-- The two pictures copied from Minecraft are out of the package. The totem is the game's own
-  `minecraft:totem_of_undying` icon and the coloured bar is the game's own
-  `hud/experience_bar_progress` sprite, both drawn from your copy of the game. The settings and
-  the behaviour are otherwise the same.
+- **[Xileon-exe](https://github.com/Xileon-exe)**: the Horizon port, its settings, its screen and its documentation.
+- **[uku (uku3lig)](https://github.com/uku3lig)**: the original TotemCounter.
 
-Older versions are on the [releases page](https://github.com/Xileon-exe/TotemCounter_horizon/releases).
+## Credits
+
+- **Original mod:** TotemCounter by [uku (uku3lig)](https://github.com/uku3lig), [uku3lig/totemcounter](https://github.com/uku3lig/totemcounter), released under the **MIT License**. The port keeps the original's licence text and copyright notice, ships the original's language files, draws the totem icon and the coloured experience bar from the player's own copy of the game, and credits the original in `NOTICE.md`.
+
+See [`NOTICE.md`](NOTICE.md) and [`PARITY.md`](PARITY.md) for the full attribution and for the behaviour the platform cannot reproduce (the tab-list counters and text-display name tags).
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE) for the original copyright notice and the port's, and
-[`NOTICE.md`](NOTICE.md) for the attribution.
+**MIT**. See [`LICENSE`](LICENSE).
+
+Not affiliated with or endorsed by Mojang Studios, Microsoft, uku (uku3lig) or the Horizon team.
