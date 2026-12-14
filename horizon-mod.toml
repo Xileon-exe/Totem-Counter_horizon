@@ -1,6 +1,6 @@
 id = "totemcounter"
 name = "TotemCounter"
-version = "1.1.4"
+version = "1.1.5"
 description = "Shows how many totems each player has popped above their nametag, and how many totems you carry. A port of uku's TotemCounter for Horizon clients."
 authors = ["Xileon-exe", "uku"]
 license = "MIT"
@@ -15,5 +15,5 @@ side = "client"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "fc34edadcda9a59a3e2687e409cc8d8846d8ebc160230933b2a4b0a4c70e33118e5b9926efb6c9a0bec5b8990f8a7a8ef023eaec152d6af628102da461b52b40"
+sha512 = "0025b822c1ac69e1d3420ecc1ab24680d88fd4b6aa87a9dfe8effaba442ad7f91d8567d4591397386828d520f29e92f6a934ceb709d77b9e0047cfb78ea1689d"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
