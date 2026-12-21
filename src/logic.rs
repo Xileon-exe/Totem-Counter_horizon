@@ -190,7 +190,15 @@ pub fn name_suffix(cfg: &Config, count: i32) -> Option<NameSuffix> {
     })
 }
 
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. A copy of the MPL is in `LICENSE` and
+// `assets/ukulib/source/license.txt`.
 /// `Ukutils.getTextCoords`: centred on the 16x16 icon, moved beside it when off-centre.
+///
+/// Rust adaptation of ukulib 2.1.0+26.2 (`Ukutils.java`, commit `ee09832`), under MPL-2.0.
+/// The upstream source is embedded at
+/// `assets/ukulib/source/common/src/main/java/net/uku3lig/ukulib/utils/ukutils.java`.
+/// See `LICENSE` and `NOTICE.md`.
 pub fn text_coords(text_width: i32, screen_width: i32, x: i32, y: i32) -> (i32, i32) {
     const WIDTH: i32 = 16;
     const HEIGHT: i32 = 16;
