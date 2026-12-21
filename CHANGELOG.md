@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.7
+
+- Licence compliance for the ukulib code reused from `Ukutils.getTextCoords`: the MPL-2.0 text is
+  now in `LICENSE` after the MIT text, `NOTICE.md` credits ukulib `2.1.0+26.2` (commit
+  `ee09832be3e666c708ba263c1e8053488e3d0f1f`) and names the embedded source, and `src/logic.rs`
+  marks its Rust adaptation.
+- The package embeds the upstream ukulib source at
+  `assets/ukulib/source/common/src/main/java/net/uku3lig/ukulib/utils/ukutils.java` (lower-case
+  file name, as Horizon content paths require) and ukulib's licence at
+  `assets/ukulib/source/license.txt`. `horizon-mod.toml` lists the `ukulib` namespace and the
+  licence as `MIT AND MPL-2.0`.
+- Rebuilt for Horizon Nightly 2026-12-20 (`c666da0`). No behaviour, setting or text change.
+
 ## 1.1.4
 
 - All 17 languages Horizon ships are now translated: `en_us`, `en_gb`, `en_ud`, `de_de`, `es_es`,
@@ -14,4 +27,4 @@
 ## Older versions
 
 The changelog of the earlier versions is in [`README.md`](README.md#changelog) and on the
-[releases page](https://github.com/Xileon-exe/TotemCounter_horizon/releases).
+[releases page](https://github.com/Xileon-exe/Totem-Counter_horizon/releases).

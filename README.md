@@ -7,8 +7,8 @@
 [![Horizon](https://img.shields.io/badge/Horizon-26.3-2cc4d6?style=flat-square)](https://github.com/horizon-rust/horizon)
 [![Minecraft](https://img.shields.io/badge/Minecraft-Java%2026.3-62b47a?style=flat-square)](https://www.minecraft.net)
 [![Nightly](https://img.shields.io/badge/nightly-2026--12--20%20c666da0-8957e5?style=flat-square)](#install)
-[![Version](https://img.shields.io/badge/version-1.1.6-2cc4d6?style=flat-square)](https://github.com/Xileon-exe/Totem-Counter_horizon/releases)
-[![Licence](https://img.shields.io/badge/licence-MIT-blue?style=flat-square)](LICENSE)
+[![Version](https://img.shields.io/badge/version-1.1.7-2cc4d6?style=flat-square)](https://github.com/Xileon-exe/Totem-Counter_horizon/releases)
+[![Licence](https://img.shields.io/badge/licence-MIT%20AND%20MPL--2.0-blue?style=flat-square)](LICENSE)
 
 **Counts the totems each player has popped on their name tag, and shows the totems you carry.**
 [What it is](#what-it-is) | [What it does](#what-it-does) | [Why this port](#why-this-port) | [Install](#install) | [Settings](#settings) | [Development](#development) | [Contributors](#contributors) | [Credits](#credits) | [Licence](#licence)
@@ -92,6 +92,7 @@ The build is pinned to Horizon `c666da0`. To follow a newer Nightly, update the 
 src/lib.rs    the hooks: name tags, the HUD layer, the commands and the settings
 src/logic.rs  pure rules: colour ladders, count text, positions, the tinted bar
 assets/totemcounter/lang/  settings translations (17 files)
+assets/ukulib/source/      embedded ukulib source adapted in src/logic.rs (MPL-2.0)
 horizon-mod.toml           mod manifest and the package pin
 Cargo.toml                 Rust crate and pinned SDK build
 ```
@@ -104,11 +105,12 @@ Cargo.toml                 Rust crate and pinned SDK build
 ## Credits
 
 - **Original mod:** TotemCounter by [uku (uku3lig)](https://github.com/uku3lig), [uku3lig/totemcounter](https://github.com/uku3lig/totemcounter), released under the **MIT License**. The port keeps the original's licence text and copyright notice, ships the original's language files, draws the totem icon and the coloured experience bar from the player's own copy of the game, and credits the original in `NOTICE.md`.
+- **ukulib:** [uku3lig/ukulib](https://github.com/uku3lig/ukulib), version `2.1.0+26.2` (commit `ee09832`), released under the **Mozilla Public License 2.0**. The port adapts `Ukutils.getTextCoords` in `src/logic.rs` and embeds the upstream file at `assets/ukulib/source/`; see `NOTICE.md`.
 
 See [`NOTICE.md`](NOTICE.md) and [`PARITY.md`](PARITY.md) for the full attribution and for the behaviour the platform cannot reproduce (the tab-list counters and text-display name tags).
 
 ## Licence
 
-**MIT**. See [`LICENSE`](LICENSE).
+**MIT** for the port and TotemCounter; **MPL-2.0** for the ukulib `Ukutils.getTextCoords` adaptation in `src/logic.rs` and the embedded ukulib source under `assets/ukulib/source/`. Both licence texts are in [`LICENSE`](LICENSE); see [`NOTICE.md`](NOTICE.md) for the attribution.
 
 Not affiliated with or endorsed by Mojang Studios, Microsoft, uku (uku3lig) or the Horizon team.

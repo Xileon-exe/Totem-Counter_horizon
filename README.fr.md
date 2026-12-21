@@ -18,9 +18,14 @@ Java ; ce paquet est un `.hmod` pour le chargeur de mods d'Horizon.
 
 - Mod original : **TotemCounter** par **uku** ([uku3lig](https://github.com/uku3lig)) —
   <https://github.com/uku3lig/totemcounter>, sous licence MIT.
-- Port Horizon : **Xileon-exe**, sous licence MIT.
+- Bibliothèque : **ukulib** par **uku** ([uku3lig](https://github.com/uku3lig)) —
+  <https://github.com/uku3lig/ukulib>, version `2.1.0+26.2` (commit `ee09832`), sous licence
+  MPL-2.0. Le port adapte `Ukutils.getTextCoords` dans `src/logic.rs` et embarque le fichier
+  source amont dans `assets/ukulib/source/`.
+- Port Horizon : **Xileon-exe**. Le port et TotemCounter restent sous licence MIT ; l'adaptation
+  de ukulib et la source ukulib embarquée sont sous licence MPL-2.0.
 
-La licence MIT et l'avis de l'original sont conservés dans [`LICENSE`](LICENSE) et
+Les licences MIT et MPL-2.0 et l'avis de l'original sont conservés dans [`LICENSE`](LICENSE) et
 [`NOTICE.md`](NOTICE.md), et sont embarqués dans le `.hmod`. Merci à uku pour le mod et pour le
 source sur lequel ce port est construit.
 
@@ -113,6 +118,20 @@ sans hôte de `src/logic.rs` : comptage, affichage et réinitialisation.
 
 ## Journal des versions
 
+### 1.1.7
+
+- Mise en conformité de licence pour le code ukulib réutilisé de `Ukutils.getTextCoords` : le texte
+  MPL-2.0 est ajouté dans `LICENSE` après le texte MIT, `NOTICE.md` crédite ukulib `2.1.0+26.2`
+  (commit `ee09832be3e666c708ba263c1e8053488e3d0f1f`) et nomme la source embarquée, et
+  `src/logic.rs` identifie son adaptation Rust.
+- Le paquet embarque la source amont ukulib dans
+  `assets/ukulib/source/common/src/main/java/net/uku3lig/ukulib/utils/ukutils.java` (nom de fichier
+  en minuscules, imposé par les chemins de contenu d'Horizon) et la licence ukulib dans
+  `assets/ukulib/source/license.txt`. `horizon-mod.toml` déclare le namespace `ukulib` et la
+  licence `MIT AND MPL-2.0`.
+- Reconstruit pour Horizon Nightly 2026-12-20 (`c666da0`). Aucun changement de comportement, de
+  réglage ni de texte.
+
 ### 1.1.4
 
 - Le mod parle maintenant les 17 langues fournies par Horizon : `en_us`, `en_gb`, `en_ud`, `de_de`,
@@ -133,5 +152,7 @@ Les versions précédentes sont sur la [page des releases](https://github.com/Xi
 
 ## Licence
 
-MIT. Voir [`LICENSE`](LICENSE) pour l'avis de copyright de l'original et celui du port, et
-[`NOTICE.md`](NOTICE.md) pour l'attribution.
+**MIT** pour le port et TotemCounter ; **MPL-2.0** pour l'adaptation de `Ukutils.getTextCoords`
+de ukulib dans `src/logic.rs` et pour la source ukulib embarquée sous `assets/ukulib/source/`. Les
+deux textes de licence sont dans [`LICENSE`](LICENSE) ; voir [`NOTICE.md`](NOTICE.md) pour
+l'attribution.
