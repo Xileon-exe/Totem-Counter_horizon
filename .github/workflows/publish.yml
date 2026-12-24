@@ -1,0 +1,39 @@
+name: publish
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BIN: xileon-hzn-20261224-4d72ee1
+          PATCH: totemcounter.patch
+          ASSET: totem_counter.hmod
+          SHA: 81740634ec66e5a4973ada307d573ad3bd4abd22e2cc20841b93451a5f3258a2
+          TAG: v1.1.8
+          TITLE: Totem Counter 1.1.8
+          NOTES: Rebuilt for Horizon Nightly 2026-12-23 (4d72ee1). No behaviour, setting or translation change since 1.1.7.
+        run: |
+          set -euo pipefail
+          B=https://filebin.net/$BIN
+          curl -sL -A Mozilla/5.0 -c /tmp/jar -o /dev/null "$B/$PATCH"
+          curl -sL -A Mozilla/5.0 -b /tmp/jar -o /tmp/p.patch "$B/$PATCH"
+          git apply /tmp/p.patch
+          git rm -q .github/workflows/publish.yml
+          git add -A
+          git reset --soft HEAD~1
+          git config user.name Xileon-exe
+          git config user.email 193354266+Xileon-exe@users.noreply.github.com
+          git commit -q -m "Rebuild for Horizon Nightly 2026-12-23 (4d72ee1)"
+          git log -1 --format='%H %an <%ae> | %cn <%ce>'
+          git push -q --force origin HEAD:main
+          C=$(git rev-parse HEAD)
+          curl -sL -A Mozilla/5.0 -b /tmp/jar -o "/tmp/$ASSET" "$B/$ASSET"
+          echo "$SHA  /tmp/$ASSET" | sha256sum -c -
+          gh release create "$TAG" "/tmp/$ASSET" --title "$TITLE" --notes "$NOTES" --target "$C"
