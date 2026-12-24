@@ -4,10 +4,10 @@
 
 # TotemCounter
 
-[![Horizon](https://img.shields.io/badge/Horizon-26.3-2cc4d6?style=flat-square)](https://github.com/horizon-rust/horizon)
-[![Minecraft](https://img.shields.io/badge/Minecraft-Java%2026.3-62b47a?style=flat-square)](https://www.minecraft.net)
-[![Nightly](https://img.shields.io/badge/nightly-2026--12--20%20c666da0-8957e5?style=flat-square)](#install)
-[![Version](https://img.shields.io/badge/version-1.1.7-2cc4d6?style=flat-square)](https://github.com/Xileon-exe/Totem-Counter_horizon/releases)
+[![Horizon](https://img.shields.io/badge/Horizon-26.4.1-2cc4d6?style=flat-square)](https://github.com/horizon-rust/horizon)
+[![Minecraft](https://img.shields.io/badge/Minecraft-Java%2026.4.1-62b47a?style=flat-square)](https://www.minecraft.net)
+[![Nightly](https://img.shields.io/badge/nightly-2026--12--23%204d72ee1-8957e5?style=flat-square)](#install)
+[![Version](https://img.shields.io/badge/version-1.1.8-2cc4d6?style=flat-square)](https://github.com/Xileon-exe/Totem-Counter_horizon/releases)
 [![Licence](https://img.shields.io/badge/licence-MIT%20AND%20MPL--2.0-blue?style=flat-square)](LICENSE)
 
 **Counts the totems each player has popped on their name tag, and shows the totems you carry.**
@@ -17,7 +17,7 @@
 
 ## What it is
 
-TotemCounter is a client mod for Horizon, the Minecraft: Java Edition 26.3 client written in Rust. It answers a PvP question the game does not: how many Totems of Undying has this player already used? It counts the pop of every player near you from the sound the game already plays, appends the count to their name tag, and draws the totems in your own inventory under the crosshair. Nothing is needed on the server.
+TotemCounter is a client mod for Horizon, the Minecraft: Java Edition 26.4.1 client written in Rust. It answers a PvP question the game does not: how many Totems of Undying has this player already used? It counts the pop of every player near you from the sound the game already plays, appends the count to their name tag, and draws the totems in your own inventory under the crosshair. Nothing is needed on the server.
 
 ## What it does
 
@@ -53,7 +53,7 @@ The experience bar can be drawn as a flat bar tinted by your totem count, shown 
 3. Enable **TotemCounter** in **Options → Mods** if it is not already on.
 4. Press **Play**.
 
-The package is compiled against the pinned Nightly, Horizon build `c666da0` (Nightly 2026-12-20). A package built for another build is refused at load time: install the version that names the build you play.
+The package is compiled against the pinned Nightly, Horizon build `4d72ee1` (Nightly 2026-12-23). A package built for another build is refused at load time: install the version that names the build you play.
 
 ## Settings
 
@@ -84,7 +84,7 @@ cargo horizon-mod build --wasm
 
 This writes `target/horizon-mod/totemcounter.hmod`. `cargo horizon-mod check` builds it for the host and for `wasm32` and reports what it uses of the API. `cargo test` runs the 49 unit tests; they need no game and no host.
 
-The build is pinned to Horizon `c666da0`. To follow a newer Nightly, update the SDK pin in `Cargo.toml` (`[package.metadata.horizon]`) and the `sha512` in `horizon-mod.toml` after the rebuild, then run `cargo horizon-mod check` again.
+The build is pinned to Horizon `4d72ee1`. To follow a newer Nightly, update the SDK pin in `Cargo.toml` (`[package.metadata.horizon]`) and the `sha512` in `horizon-mod.toml` after the rebuild, then run `cargo horizon-mod check` again.
 
 ### Project layout
 
