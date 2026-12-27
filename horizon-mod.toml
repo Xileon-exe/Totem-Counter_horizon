@@ -1,6 +1,6 @@
 id = "totemcounter"
 name = "TotemCounter"
-version = "1.1.8"
+version = "1.1.9"
 description = "Shows how many totems each player has popped above their nametag, and how many totems you carry. A port of uku's TotemCounter for Horizon clients."
 authors = ["Xileon-exe", "uku"]
 license = "MIT AND MPL-2.0"

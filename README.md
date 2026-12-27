@@ -7,7 +7,7 @@
 [![Horizon](https://img.shields.io/badge/Horizon-26.4.1-2cc4d6?style=flat-square)](https://github.com/horizon-rust/horizon)
 [![Minecraft](https://img.shields.io/badge/Minecraft-Java%2026.4.1-62b47a?style=flat-square)](https://www.minecraft.net)
 [![Nightly](https://img.shields.io/badge/nightly-2026--12--27%20050b304-8957e5?style=flat-square)](#install)
-[![Version](https://img.shields.io/badge/version-1.1.8-2cc4d6?style=flat-square)](https://github.com/Xileon-exe/Totem-Counter_horizon/releases)
+[![Version](https://img.shields.io/badge/version-1.1.9-2cc4d6?style=flat-square)](https://github.com/Xileon-exe/Totem-Counter_horizon/releases)
 [![Licence](https://img.shields.io/badge/licence-MIT%20AND%20MPL--2.0-blue?style=flat-square)](LICENSE)
 
 **Counts the totems each player has popped on their name tag, and shows the totems you carry.**

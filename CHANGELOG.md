@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.9
+
+- Rebuilt for Horizon Nightly 2026-12-27 (`050b304`, Minecraft 26.4.1). No behaviour, setting or text change since 1.1.8.
+
 ## 1.1.7
 
 - Licence compliance for the ukulib code reused from `Ukutils.getTextCoords`: the MPL-2.0 text is
