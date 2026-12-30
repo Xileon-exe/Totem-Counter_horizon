@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 — rebuilt for Horizon Nightly 2026-12-30
+
+Rebuilt for Horizon Nightly 2026-12-30 (`66610a2`, Minecraft 26.4.1). No behaviour, setting or translation change since 1.2.1.
+
 ## 1.2.1 — rebuilt for Horizon Nightly 2026-12-28
 
 Rebuilt for Horizon Nightly 2026-12-28 (`0ee5716`, Minecraft 26.4.1). No behaviour, setting or translation change since 1.2.0.
